@@ -438,6 +438,11 @@
   <header id="main-header" class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-sm">
     <div class="max-w-6xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
+        <!-- Back Arrow Button (Visible on all sub-screens) -->
+        <button id="top-back-btn" type="button" class="hidden p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition shrink-0" title="Go Back" aria-label="Go Back">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </button>
+
         <!-- 3-Line Hamburger Menu Button -->
         <button id="open-drawer-btn" type="button" class="p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition shrink-0" title="Open Menu &amp; Settings" aria-label="Open Menu">
           <i data-lucide="menu" class="w-5 h-5"></i>
@@ -2768,6 +2773,13 @@
 
     function render() {
       updateHeaderBadges();
+      const topBackBtn = document.getElementById('top-back-btn');
+      if (topBackBtn) {
+        topBackBtn.classList.toggle('hidden', state.view === 'home');
+      }
+      if (typeof syncNavigationHistory === 'function') {
+        syncNavigationHistory(state.view);
+      }
       const root = document.getElementById('app-root');
       if (state.view === 'home') root.innerHTML = renderHome();
       else if (state.view === 'instructions') root.innerHTML = renderInstructions();
@@ -4661,6 +4673,203 @@
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
     });
+  
+    // ==================== BACK ARROW, ANDROID BACK-SWIPE FIX (HASH + USER ACTIVATION) & SWIPE ====================
+    let lastTrackedNavHash = '#home';
+    let handlingPopState = false;
+    let homeGuardArmed = false;
+    let lastHomeBackTap = 0;
+
+    function pushNavHash(hashName) {
+      try {
+        const targetHash = hashName.startsWith('#') ? hashName : ('#' + hashName);
+        if (window.location.hash !== targetHash) {
+          window.history.pushState({ boostUpApp: true, hash: targetHash, ts: Date.now() }, '', targetHash);
+          lastTrackedNavHash = targetHash;
+        }
+      } catch (e) {}
+    }
+
+    function syncNavigationHistory(viewName) {
+      const targetHash = '#' + (viewName || 'home');
+      if (handlingPopState) {
+        lastTrackedNavHash = targetHash;
+        return;
+      }
+      if (targetHash !== lastTrackedNavHash) {
+        pushNavHash(targetHash);
+      }
+    }
+
+    function isVisibleModal(id) {
+      const el = document.getElementById(id);
+      return Boolean(el && !el.classList.contains('hidden'));
+    }
+
+    function closeAnyOpenModal() {
+      if (isVisibleModal('submit-modal')) {
+        if (typeof closeSubmitModal === 'function') closeSubmitModal();
+        else document.getElementById('submit-modal').classList.add('hidden');
+        return true;
+      }
+      if (isVisibleModal('pro-modal')) {
+        document.getElementById('pro-modal').classList.add('hidden');
+        return true;
+      }
+      if (isVisibleModal('import-modal')) {
+        if (typeof closeImportModal === 'function') closeImportModal();
+        else document.getElementById('import-modal').classList.add('hidden');
+        return true;
+      }
+      if (isVisibleModal('account-modal')) {
+        document.getElementById('account-modal').classList.add('hidden');
+        return true;
+      }
+      if (isVisibleModal('side-drawer-overlay')) {
+        document.getElementById('side-drawer-overlay').classList.add('hidden');
+        return true;
+      }
+      return false;
+    }
+
+    function handleAppBack(fromSystemBack = false) {
+      // 1. Close any open modal or side drawer first
+      if (closeAnyOpenModal()) {
+        if (!fromSystemBack && window.location.hash !== '#' + state.view) {
+          try { window.history.replaceState({ boostUpApp: true, hash: '#' + state.view }, '', '#' + state.view); } catch (e) {}
+        }
+        return true;
+      }
+
+      // 2. Navigate back from any sub-view to Home
+      if (state.view && state.view !== 'home') {
+        if (state.view === 'mock' && typeof stopMockTimer === 'function') {
+          stopMockTimer();
+        }
+        handlingPopState = true;
+        state.view = 'home';
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        lastTrackedNavHash = '#home';
+        handlingPopState = false;
+        if (!fromSystemBack) {
+          try {
+            if (window.location.hash !== '#home') {
+              window.history.replaceState({ boostUpApp: true, hash: '#home' }, '', '#home');
+            }
+          } catch (e) {}
+        }
+        return true;
+      }
+
+      // 3. On Home screen: Double-back protection
+      if (fromSystemBack) {
+        const now = Date.now();
+        if (now - lastHomeBackTap < 2500) {
+          return false;
+        }
+        lastHomeBackTap = now;
+        showToast('App se bahar jane ke liye ek baar aur Back karein', 'info');
+        homeGuardArmed = false;
+        try { window.history.pushState({ boostUpApp: true, hash: '#home' }, '', '#home'); } catch (e) {}
+        return true;
+      }
+      return false;
+    }
+
+    function initBackAndSwipeNavigation() {
+      // Arm a user-activated history entry on first tap (required by Android Chrome History Intervention)
+      const armOnFirstGesture = () => {
+        if (homeGuardArmed) return;
+        homeGuardArmed = true;
+        try {
+          if (!window.location.hash || window.location.hash === '#') {
+            window.history.replaceState({ boostUpRoot: true, hash: '#root' }, '', '#root');
+            window.history.pushState({ boostUpApp: true, hash: '#home' }, '', '#home');
+            lastTrackedNavHash = '#home';
+          }
+        } catch (e) {}
+      };
+      document.addEventListener('pointerdown', armOnFirstGesture, { passive: true });
+      document.addEventListener('click', armOnFirstGesture, { passive: true });
+
+      // Push distinct hashes when modals/drawer open via user tap
+      const modalTriggers = [
+        ['open-drawer-btn', '#menu'],
+        ['open-pro-modal-btn', '#pro'],
+        ['drawer-admin-btn', '#admin'],
+        ['drawer-account-btn', '#account'],
+        ['submit-test-btn', '#submit']
+      ];
+      modalTriggers.forEach(([btnId, hashTag]) => {
+        const el = document.getElementById(btnId);
+        if (el) {
+          el.addEventListener('click', () => {
+            armOnFirstGesture();
+            pushNavHash(hashTag);
+          });
+        }
+      });
+
+      // Top Header Back Arrow button
+      const topBackBtn = document.getElementById('top-back-btn');
+      if (topBackBtn) {
+        topBackBtn.addEventListener('click', () => handleAppBack(false));
+      }
+
+      // Android hardware back button & edge back-swipe interceptor
+      let lastSystemBackTs = 0;
+      const onSystemBack = () => {
+        const now = Date.now();
+        if (now - lastSystemBackTs < 120) return; // dedupe popstate + hashchange
+        lastSystemBackTs = now;
+        handleAppBack(true);
+      };
+      window.addEventListener('popstate', onSystemBack);
+      window.addEventListener('hashchange', onSystemBack);
+
+      // In-app swipe right (left -> right from anywhere on screen) to go back
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let touchStartTime = 0;
+      let ignoreSwipe = false;
+
+      document.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        const t = e.touches[0];
+        touchStartX = t.clientX;
+        touchStartY = t.clientY;
+        touchStartTime = Date.now();
+        const target = e.target;
+        ignoreSwipe = Boolean(
+          target && target.closest &&
+          target.closest('input, textarea, select, .overflow-x-auto, .no-scrollbar')
+        );
+      }, { passive: true });
+
+      document.addEventListener('touchend', (e) => {
+        if (ignoreSwipe || !e.changedTouches || e.changedTouches.length !== 1) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - touchStartX;
+        const dy = Math.abs(t.clientY - touchStartY);
+        const dt = Date.now() - touchStartTime;
+
+        // Close side drawer on swipe left
+        if (isVisibleModal('side-drawer-overlay') && dx < -60 && dy < 75 && dt < 650) {
+          document.getElementById('side-drawer-overlay').classList.add('hidden');
+          return;
+        }
+
+        // Go back on clean horizontal swipe right (works from middle-left too so Android edge swipe doesn't steal it)
+        if (dx > 75 && dy < 70 && dt < 700) {
+          if (state.view !== 'home' || isVisibleModal('pro-modal') || isVisibleModal('import-modal') || isVisibleModal('account-modal') || isVisibleModal('submit-modal')) {
+            handleAppBack(false);
+          }
+        }
+      }, { passive: true });
+    }
+    initBackAndSwipeNavigation();
+
   </script>
 </body>
 </html>
