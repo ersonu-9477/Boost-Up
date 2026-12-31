@@ -32,34 +32,45 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
-    /* Phone View (Compact 1-Screen Mode + Sticky Bottom Prev/Next Bar) */
+    /* Phone View (Full-Screen, Airy & Well-Managed Mobile Layout + Sticky Bottom Bar) */
     body.phone-view #main-header > div {
-      height: 3rem;
-      padding-left: 0.625rem;
-      padding-right: 0.625rem;
+      max-width: 100% !important;
+      height: 3.5rem;
+      padding-left: 0.9rem;
+      padding-right: 0.9rem;
+    }
+    body.phone-view .mobile-hide-in-header {
+      display: none !important;
     }
     body.phone-view #app-root {
-      padding: 0.5rem 0.625rem 5.25rem 0.625rem;
-      max-width: 480px;
+      max-width: 100% !important;
+      width: 100%;
+      padding: 0.85rem 0.9rem 5.75rem 0.9rem;
+    }
+    body.phone-view .max-w-3xl,
+    body.phone-view .max-w-4xl,
+    body.phone-view .max-w-6xl {
+      max-width: 100% !important;
     }
     body.phone-view .exam-question-card {
-      padding: 0.75rem 0.85rem !important;
-      gap: 0.55rem !important;
+      padding: 1.05rem 1rem !important;
+      border-radius: 1.15rem !important;
     }
     body.phone-view .exam-question-card > * + * {
-      margin-top: 0.55rem !important;
+      margin-top: 0.85rem !important;
+    }
+    body.phone-view .exam-question-text {
+      font-size: 1rem !important;
+      line-height: 1.6 !important;
     }
     body.phone-view .exam-options-wrap > * + * {
-      margin-top: 0.4rem !important;
+      margin-top: 0.6rem !important;
     }
     body.phone-view .exam-options-wrap button,
     body.phone-view .exam-options-wrap > div {
-      padding: 0.55rem 0.7rem !important;
-      border-radius: 0.75rem !important;
-    }
-    body.phone-view .exam-question-text {
-      font-size: 0.92rem !important;
-      line-height: 1.45 !important;
+      padding: 0.8rem 0.9rem !important;
+      border-radius: 0.9rem !important;
+      min-height: 3rem;
     }
     body.phone-view .exam-bottom-nav {
       position: fixed;
@@ -68,11 +79,19 @@
       right: 0;
       z-index: 35;
       background: rgba(255, 255, 255, 0.97);
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
       border-top: 1px solid #cbd5e1;
-      padding: 0.6rem 0.85rem calc(0.6rem + env(safe-area-inset-bottom, 0px)) 0.85rem !important;
-      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+      padding: 0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom, 0px)) 1rem !important;
+      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.08);
       margin-top: 0 !important;
+    }
+    body.phone-view .exam-bottom-nav button {
+      padding-top: 0.6rem !important;
+      padding-bottom: 0.6rem !important;
+      font-size: 0.8rem !important;
+    }
+    body.phone-view #mobile-bottom-tabs > div {
+      max-width: 100% !important;
     }
 
     /* === Multi-Theme System (Navy+Gold, Indigo+Mint, Warm Paper+Emerald) + Dark Mode === */
@@ -265,6 +284,31 @@
         <div id="account-modal-name" class="text-sm font-bold text-slate-900">Student</div>
         <div id="account-modal-email" class="text-xs text-slate-500 break-all mt-0.5">—</div>
       </div>
+      <!-- Quick Display & App Controls -->
+      <div class="space-y-3 mb-4">
+        <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+          <span class="text-xs font-bold text-slate-700">Color Theme</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-pick-theme="navy" class="px-2.5 py-1 rounded-lg bg-slate-900 text-amber-300 text-[11px] font-bold">Navy</button>
+            <button type="button" data-pick-theme="indigo" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-bold">Indigo</button>
+            <button type="button" data-pick-theme="paper" class="px-2.5 py-1 rounded-lg bg-emerald-800 text-amber-50 text-[11px] font-bold">Paper</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+            <span class="text-xs font-bold text-slate-700">Text</span>
+            <div class="flex items-center gap-1">
+              <button id="modal-font-dec" type="button" class="px-2 py-1 rounded-md bg-white border border-slate-300 text-xs font-bold text-slate-700">A-</button>
+              <button id="modal-font-inc" type="button" class="px-2 py-1 rounded-md bg-white border border-slate-300 text-xs font-bold text-slate-700">A+</button>
+            </div>
+          </div>
+          <button id="modal-phone-view-btn" type="button" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 flex items-center justify-center gap-1.5">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5 text-teal-600"></i>
+            <span>Full Phone UI</span>
+          </button>
+        </div>
+      </div>
+
       <div class="flex flex-col gap-2">
         <button id="account-share-btn" type="button" class="w-full py-2.5 rounded-xl border border-teal-200 bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-bold transition flex items-center justify-center gap-2">
           <i data-lucide="share-2" class="w-4 h-4"></i>
@@ -295,7 +339,7 @@
 
       <div class="flex items-center gap-1.5 sm:gap-2">
         <!-- Theme Palette Cycle Button -->
-        <button id="theme-cycle-btn" type="button" class="px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1 transition" title="Switch Color Theme (Navy+Gold / Indigo+Mint / Warm Paper)">
+        <button id="theme-cycle-btn" type="button" class="mobile-hide-in-header px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1 transition" title="Switch Color Theme (Navy+Gold / Indigo+Mint / Warm Paper)">
           <i data-lucide="palette" class="w-3.5 h-3.5 text-amber-600"></i>
           <span id="theme-cycle-label" class="hidden lg:inline">Navy</span>
         </button>
@@ -306,13 +350,13 @@
         </button>
 
         <!-- Phone View Toggle -->
-        <button id="phone-view-toggle-btn" type="button" class="px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-teal-50 text-xs font-semibold text-slate-700 flex items-center gap-1 transition" title="Toggle Phone View (Compact 1-Screen + Sticky Next/Prev)">
+        <button id="phone-view-toggle-btn" type="button" class="mobile-hide-in-header px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-teal-50 text-xs font-semibold text-slate-700 flex items-center gap-1 transition" title="Toggle Phone View (Compact 1-Screen + Sticky Next/Prev)">
           <i data-lucide="smartphone" class="w-3.5 h-3.5 text-teal-600"></i>
           <span id="phone-view-label" class="hidden sm:inline">Phone View</span>
         </button>
 
         <!-- Font Size Controls -->
-        <div class="flex items-center rounded-lg border border-slate-200 bg-slate-50 overflow-hidden">
+        <div class="mobile-hide-in-header flex items-center rounded-lg border border-slate-200 bg-slate-50 overflow-hidden">
           <button id="font-dec-btn" type="button" class="px-2 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-200 transition" title="Decrease Font Size">A-</button>
           <button id="font-inc-btn" type="button" class="px-2 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-200 border-l border-slate-200 transition" title="Increase Font Size">A+</button>
         </div>
@@ -324,7 +368,7 @@
         </button>
 
         <!-- Bookmarks Button -->
-        <button id="nav-bookmarks-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-amber-50 hover:border-amber-200 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition">
+        <button id="nav-bookmarks-btn" type="button" class="mobile-hide-in-header px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-amber-50 hover:border-amber-200 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition">
           <i data-lucide="bookmark" class="w-3.5 h-3.5 text-amber-500"></i>
           <span class="hidden sm:inline">Saved</span>
           <span id="bookmark-count-badge" class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">0</span>
@@ -337,7 +381,7 @@
         </button>
 
         <!-- Share App Button -->
-        <button id="share-app-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition" title="Share App Link">
+        <button id="share-app-btn" type="button" class="mobile-hide-in-header px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition" title="Share App Link">
           <i data-lucide="share-2" class="w-3.5 h-3.5 text-teal-600"></i>
           <span class="hidden md:inline">Share</span>
         </button>
@@ -3562,6 +3606,26 @@
           showToast(nextDark ? 'Dark Mode ON (Night Study)' : 'Light Mode ON', 'info');
         });
       }
+
+      document.querySelectorAll('[data-pick-theme]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-pick-theme');
+          applyColorTheme(id);
+          const found = THEMES_LIST.find(t => t.id === id);
+          showToast('Theme: ' + (found ? found.label : id), 'info');
+        });
+      });
+      const mDec = document.getElementById('modal-font-dec');
+      const mInc = document.getElementById('modal-font-inc');
+      if (mDec) mDec.addEventListener('click', () => { if (state.fontScale > 0) { state.fontScale -= 1; render(); } });
+      if (mInc) mInc.addEventListener('click', () => { if (state.fontScale < 2) { state.fontScale += 1; render(); } });
+      const mPhone = document.getElementById('modal-phone-view-btn');
+      if (mPhone) mPhone.addEventListener('click', () => {
+        const next = !document.body.classList.contains('phone-view');
+        applyPhoneView(next);
+        try { localStorage.setItem(PHONE_VIEW_KEY, next ? '1' : '0'); } catch (e) {}
+        showToast(next ? 'Full-Screen Phone Mode ON' : 'Desktop View ON', 'info');
+      });
 
       document.querySelectorAll('[data-bottom-nav]').forEach(btn => {
         btn.addEventListener('click', () => {
