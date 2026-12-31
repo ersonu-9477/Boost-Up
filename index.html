@@ -171,10 +171,10 @@
           <span id="account-name-label" class="hidden sm:inline max-w-[90px] truncate">Account</span>
         </button>
 
-        <!-- Add / Import PYQ Button -->
-        <button id="open-import-btn" type="button" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
-          <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-          <span>Add PYQ</span>
+        <!-- Admin Upload Button (Visible only to Admin) -->
+        <button id="open-import-btn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition" title="Admin Cloud Upload">
+          <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+          <span>Admin Upload</span>
         </button>
       </div>
     </div>
@@ -188,8 +188,8 @@
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <div>
-          <h2 class="text-base font-bold text-slate-900">Add or Import PYQ Questions</h2>
-          <p class="text-xs text-slate-500">Add a single question via form or bulk import/export your question bank in JSON.</p>
+          <h2 class="text-base font-bold text-slate-900">Admin Cloud Upload (Supabase)</h2>
+          <p class="text-xs text-slate-500">Upload CSV/JSON files or add single questions directly to Supabase for all users.</p>
         </div>
         <button id="close-import-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -197,14 +197,46 @@
       </div>
 
       <!-- Modal Tabs -->
-      <div class="px-5 pt-3 border-b border-slate-200 flex gap-2">
-        <button id="tab-form-btn" type="button" class="px-3 py-2 text-xs font-semibold border-b-2 border-teal-600 text-teal-700">Quick Form</button>
-        <button id="tab-json-btn" type="button" class="px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700">Bulk JSON Import / Export</button>
+      <div class="px-5 pt-3 border-b border-slate-200 flex gap-2 overflow-x-auto no-scrollbar">
+        <button id="tab-csv-btn" type="button" class="px-3 py-2 text-xs font-semibold border-b-2 border-teal-600 text-teal-700 whitespace-nowrap">1-Tap CSV / JSON File</button>
+        <button id="tab-form-btn" type="button" class="px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">Single Question</button>
+        <button id="tab-json-btn" type="button" class="px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">Paste JSON / Export</button>
       </div>
 
       <div class="p-5 overflow-y-auto flex-1">
+        <!-- 1-Tap CSV / JSON Cloud Upload Panel -->
+        <div id="csv-upload-panel" class="space-y-4">
+          <div class="rounded-xl border-2 border-dashed border-teal-300 bg-teal-50/50 p-5 text-center">
+            <div class="w-11 h-11 rounded-full bg-teal-100 text-teal-700 mx-auto flex items-center justify-center mb-2.5">
+              <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+            </div>
+            <p class="text-sm font-bold text-slate-800">Select Supabase CSV or JSON File</p>
+            <p class="text-xs text-slate-500 mt-1">PDF se bani CSV file choose karein aur 1 tap me saare questions cloud par upload karein.</p>
+            <label for="admin-file-input" class="mt-3.5 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold cursor-pointer shadow-sm transition">
+              <i data-lucide="folder-open" class="w-4 h-4"></i>
+              <span>Choose CSV / JSON File</span>
+            </label>
+            <input id="admin-file-input" type="file" accept=".csv,.json,text/csv,application/json" class="hidden" />
+          </div>
+
+          <div id="admin-file-preview" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span id="admin-file-name" class="text-xs font-bold text-slate-800 truncate">file.csv</span>
+              <span id="admin-file-count" class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[11px] font-bold">0 Qs</span>
+            </div>
+            <p id="admin-file-meta" class="text-xs text-slate-600"></p>
+          </div>
+
+          <div id="admin-upload-status" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-medium"></div>
+
+          <div class="flex justify-end gap-2">
+            <button id="cancel-csv-btn" type="button" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+            <button id="admin-upload-submit-btn" type="button" disabled class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold shadow-sm transition">Upload to Supabase Cloud</button>
+          </div>
+        </div>
+
         <!-- Quick Form Panel -->
-        <form id="add-question-form" class="space-y-3.5">
+        <form id="add-question-form" class="hidden space-y-3.5">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1" for="q-exam">Exam Category</label>
@@ -2399,13 +2431,49 @@
       });
 
       const importModal = document.getElementById('import-modal');
+      const csvPanel = document.getElementById('csv-upload-panel');
       const formEl = document.getElementById('add-question-form');
       const jsonPanel = document.getElementById('json-import-panel');
+      const tabCsvBtn = document.getElementById('tab-csv-btn');
       const tabFormBtn = document.getElementById('tab-form-btn');
       const tabJsonBtn = document.getElementById('tab-json-btn');
+      let stagedCloudRows = [];
+
+      function setImportTab(active) {
+        const tabs = [
+          { key: 'csv', btn: tabCsvBtn, panel: csvPanel },
+          { key: 'form', btn: tabFormBtn, panel: formEl },
+          { key: 'json', btn: tabJsonBtn, panel: jsonPanel }
+        ];
+        tabs.forEach(t => {
+          if (t.key === active) {
+            t.panel.classList.remove('hidden');
+            t.btn.classList.add('border-teal-600', 'text-teal-700');
+            t.btn.classList.remove('border-transparent', 'text-slate-500');
+          } else {
+            t.panel.classList.add('hidden');
+            t.btn.classList.remove('border-teal-600', 'text-teal-700');
+            t.btn.classList.add('border-transparent', 'text-slate-500');
+          }
+        });
+      }
+
+      function setAdminUploadStatus(msg, type = 'info') {
+        const el = document.getElementById('admin-upload-status');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = 'rounded-xl px-3.5 py-2.5 text-xs font-medium ' + (
+          type === 'success' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' :
+          type === 'error' ? 'bg-rose-50 text-rose-700 border border-rose-200' :
+          'bg-sky-50 text-sky-800 border border-sky-200'
+        );
+        el.classList.remove('hidden');
+      }
 
       function openImportModal() {
         importModal.classList.remove('hidden');
+        setImportTab('csv');
+        if (window.lucide) lucide.createIcons();
       }
       function closeImportModal() {
         importModal.classList.add('hidden');
@@ -2415,26 +2483,193 @@
       document.getElementById('open-import-btn').addEventListener('click', openImportModal);
       document.getElementById('close-import-btn').addEventListener('click', closeImportModal);
       document.getElementById('cancel-form-btn').addEventListener('click', closeImportModal);
+      document.getElementById('cancel-csv-btn').addEventListener('click', closeImportModal);
 
-      tabFormBtn.addEventListener('click', () => {
-        formEl.classList.remove('hidden');
-        jsonPanel.classList.add('hidden');
-        tabFormBtn.classList.add('border-teal-600', 'text-teal-700');
-        tabFormBtn.classList.remove('border-transparent', 'text-slate-500');
-        tabJsonBtn.classList.remove('border-teal-600', 'text-teal-700');
-        tabJsonBtn.classList.add('border-transparent', 'text-slate-500');
+      tabCsvBtn.addEventListener('click', () => setImportTab('csv'));
+      tabFormBtn.addEventListener('click', () => setImportTab('form'));
+      tabJsonBtn.addEventListener('click', () => setImportTab('json'));
+
+      // RFC-4180 compliant CSV parser for browser
+      function parseCsvText(text) {
+        const clean = text.replace(/^\uFEFF/, '');
+        const rows = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+        for (let i = 0; i < clean.length; i++) {
+          const ch = clean[i];
+          const next = clean[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              row.push(field);
+              field = '';
+            } else if (ch === '\r' && next === '\n') {
+              row.push(field);
+              rows.push(row);
+              row = [];
+              field = '';
+              i++;
+            } else if (ch === '\n' || ch === '\r') {
+              row.push(field);
+              rows.push(row);
+              row = [];
+              field = '';
+            } else {
+              field += ch;
+            }
+          }
+        }
+        if (field.length > 0 || row.length > 0) {
+          row.push(field);
+          rows.push(row);
+        }
+        if (rows.length < 2) return [];
+        const headers = rows[0].map(h => h.trim().toLowerCase());
+        const out = [];
+        for (let r = 1; r < rows.length; r++) {
+          const vals = rows[r];
+          if (!vals || vals.every(v => !v.trim())) continue;
+          const obj = {};
+          headers.forEach((h, idx) => { obj[h] = vals[idx] !== undefined ? vals[idx].trim() : ''; });
+          out.push(obj);
+        }
+        return out;
+      }
+
+      function normalizeRowForSupabase(item) {
+        const validExams = ['RPSC', 'Railway', 'SSC', 'Other'];
+        const optsEn = parseOptsField(item.options_en);
+        const optsHi = parseOptsField(item.options_hi);
+        const finalEn = optsEn.length === 4 ? optsEn : optsHi;
+        const finalHi = optsHi.length === 4 ? optsHi : optsEn;
+        if (finalEn.length !== 4) return null;
+        const qEn = String(item.q_en || item.q_hi || '').trim();
+        const qHi = String(item.q_hi || item.q_en || '').trim();
+        if (!qEn && !qHi) return null;
+        let corr = Number(item.correct);
+        if (!Number.isInteger(corr) || corr < 0 || corr > 3) corr = 0;
+        return {
+          exam: validExams.includes(item.exam) ? item.exam : 'Other',
+          subject: String(item.subject || 'General').trim(),
+          tag: String(item.tag || 'PYQ').trim(),
+          q_en: qEn,
+          q_hi: qHi,
+          options_en: finalEn,
+          options_hi: finalHi,
+          correct: corr,
+          exp_en: String(item.exp_en || item.exp_hi || '').trim(),
+          exp_hi: String(item.exp_hi || item.exp_en || '').trim()
+        };
+      }
+
+      async function uploadRowsToSupabase(rows, onProgress) {
+        const { url, key } = getSupabaseConfig();
+        const token = currentAuthSession && currentAuthSession.access_token;
+        if (!url || !key || !token) {
+          throw new Error('Please login with your Admin account first.');
+        }
+        const batchSize = 50;
+        let uploaded = 0;
+        for (let i = 0; i < rows.length; i += batchSize) {
+          const batch = rows.slice(i, i + batchSize);
+          const res = await fetch(`${url}/rest/v1/questions`, {
+            method: 'POST',
+            headers: {
+              'apikey': key,
+              'Authorization': 'Bearer ' + token,
+              'Content-Type': 'application/json',
+              'Prefer': 'return=minimal'
+            },
+            body: JSON.stringify(batch)
+          });
+          if (!res.ok) {
+            const errText = await res.text();
+            throw new Error(`HTTP ${res.status}: ${errText.slice(0, 120)}`);
+          }
+          uploaded += batch.length;
+          if (onProgress) onProgress(uploaded, rows.length);
+        }
+        return uploaded;
+      }
+
+      document.getElementById('admin-file-input').addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        const preview = document.getElementById('admin-file-preview');
+        const uploadBtn = document.getElementById('admin-upload-submit-btn');
+        const statusEl = document.getElementById('admin-upload-status');
+        statusEl.classList.add('hidden');
+        stagedCloudRows = [];
+        uploadBtn.disabled = true;
+
+        if (!file) {
+          preview.classList.add('hidden');
+          return;
+        }
+        try {
+          const text = await file.text();
+          let rawItems = [];
+          if (file.name.toLowerCase().endsWith('.json')) {
+            const parsed = JSON.parse(text);
+            rawItems = Array.isArray(parsed) ? parsed : [];
+          } else {
+            rawItems = parseCsvText(text);
+          }
+          stagedCloudRows = rawItems.map(normalizeRowForSupabase).filter(Boolean);
+          if (stagedCloudRows.length === 0) {
+            preview.classList.add('hidden');
+            setAdminUploadStatus('File me koi valid question rows nahi mili. Check karein ki options_en / options_hi me 4 options hon.', 'error');
+            return;
+          }
+          const exams = [...new Set(stagedCloudRows.map(r => r.exam))].join(', ');
+          const sampleTag = stagedCloudRows[0].tag || 'PYQ';
+          document.getElementById('admin-file-name').textContent = file.name;
+          document.getElementById('admin-file-count').textContent = `${stagedCloudRows.length} Qs`;
+          document.getElementById('admin-file-meta').textContent = `Exam: ${exams} • Tag: ${sampleTag}`;
+          preview.classList.remove('hidden');
+          uploadBtn.disabled = false;
+        } catch (err) {
+          preview.classList.add('hidden');
+          setAdminUploadStatus('File read error: ' + err.message, 'error');
+        }
       });
 
-      tabJsonBtn.addEventListener('click', () => {
-        formEl.classList.add('hidden');
-        jsonPanel.classList.remove('hidden');
-        tabJsonBtn.classList.add('border-teal-600', 'text-teal-700');
-        tabJsonBtn.classList.remove('border-transparent', 'text-slate-500');
-        tabFormBtn.classList.remove('border-teal-600', 'text-teal-700');
-        tabFormBtn.classList.add('border-transparent', 'text-slate-500');
+      document.getElementById('admin-upload-submit-btn').addEventListener('click', async () => {
+        if (!stagedCloudRows.length) return;
+        const btn = document.getElementById('admin-upload-submit-btn');
+        btn.disabled = true;
+        btn.textContent = 'Uploading...';
+        try {
+          setAdminUploadStatus(`Uploading 0 / ${stagedCloudRows.length} questions to Supabase...`, 'info');
+          const count = await uploadRowsToSupabase(stagedCloudRows, (done, total) => {
+            setAdminUploadStatus(`Uploading ${done} / ${total} questions to Supabase...`, 'info');
+          });
+          setAdminUploadStatus(`Success! ${count} questions Supabase Cloud par upload ho gaye.`, 'success');
+          showToast(`Uploaded ${count} PYQs to Supabase Cloud!`, 'success');
+          stagedCloudRows = [];
+          document.getElementById('admin-file-input').value = '';
+          document.getElementById('admin-file-preview').classList.add('hidden');
+          await syncFromSupabase();
+          setTimeout(() => closeImportModal(), 900);
+        } catch (err) {
+          setAdminUploadStatus('Upload Failed: ' + err.message, 'error');
+          btn.disabled = false;
+        } finally {
+          btn.textContent = 'Upload to Supabase Cloud';
+        }
       });
 
-      formEl.addEventListener('submit', e => {
+      formEl.addEventListener('submit', async (e) => {
         e.preventDefault();
         const exam = document.getElementById('q-exam').value;
         const subject = document.getElementById('q-subject').value.trim();
@@ -2450,8 +2685,7 @@
         const correct = Number(document.getElementById('q-correct').value);
         const exp_en = document.getElementById('q-exp-en').value.trim();
 
-        const newQ = {
-          id: 'custom-' + Date.now(),
+        const cloudRow = {
           exam,
           subject,
           tag,
@@ -2464,12 +2698,21 @@
           exp_hi: exp_en
         };
 
-        state.questions.unshift(newQ);
-        safeSave(STORAGE_KEYS.QUESTIONS, state.questions);
-        formEl.reset();
-        closeImportModal();
-        showToast('New PYQ added to your question bank!', 'success');
-        render();
+        const submitBtn = formEl.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Saving to Cloud...';
+        try {
+          await uploadRowsToSupabase([cloudRow]);
+          formEl.reset();
+          closeImportModal();
+          showToast('Question saved to Supabase Cloud!', 'success');
+          await syncFromSupabase();
+        } catch (err) {
+          showToast('Cloud Save Error: ' + err.message, 'error');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Save Question';
+        }
       });
 
       document.getElementById('copy-sample-json-btn').addEventListener('click', () => {
@@ -2485,7 +2728,7 @@
         copyTextSafe(JSON.stringify(state.questions, null, 2));
       });
 
-      document.getElementById('import-json-submit-btn').addEventListener('click', () => {
+      document.getElementById('import-json-submit-btn').addEventListener('click', async () => {
         const raw = document.getElementById('json-input-area').value.trim();
         const errEl = document.getElementById('json-error-msg');
         errEl.classList.add('hidden');
@@ -2494,37 +2737,25 @@
           if (!Array.isArray(parsed) || parsed.length === 0) {
             throw new Error('JSON must be a non-empty array of question objects.');
           }
-          const validExams = ['RPSC', 'Railway', 'SSC', 'Other'];
-          const added = [];
-          parsed.forEach((item, idx) => {
-            if (!item || (!item.q_en && !item.q_hi) || !Array.isArray(item.options_en || item.options_hi)) {
-              throw new Error(`Item #${idx + 1} is missing required fields (q_en/q_hi, options_en/options_hi).`);
-            }
-            const optsEn = item.options_en || item.options_hi;
-            const optsHi = item.options_hi || item.options_en;
-            if (optsEn.length !== 4) throw new Error(`Item #${idx + 1} must have exactly 4 options.`);
-            added.push({
-              id: 'imp-' + Date.now() + '-' + idx,
-              exam: validExams.includes(item.exam) ? item.exam : 'Other',
-              subject: String(item.subject || 'General'),
-              tag: String(item.tag || 'PYQ'),
-              q_en: String(item.q_en || item.q_hi),
-              q_hi: String(item.q_hi || item.q_en),
-              options_en: optsEn.map(String),
-              options_hi: optsHi.map(String),
-              correct: Number.isInteger(item.correct) && item.correct >= 0 && item.correct <= 3 ? item.correct : 0,
-              exp_en: String(item.exp_en || item.exp_hi || ''),
-              exp_hi: String(item.exp_hi || item.exp_en || '')
-            });
-          });
-          state.questions = [...added, ...state.questions];
-          safeSave(STORAGE_KEYS.QUESTIONS, state.questions);
-          document.getElementById('json-input-area').value = '';
-          closeImportModal();
-          showToast(`Imported ${added.length} PYQ question(s)!`, 'success');
-          render();
+          const rows = parsed.map(normalizeRowForSupabase).filter(Boolean);
+          if (rows.length === 0) {
+            throw new Error('No valid 4-option question items found in JSON.');
+          }
+          const btn = document.getElementById('import-json-submit-btn');
+          btn.disabled = true;
+          btn.textContent = 'Uploading...';
+          try {
+            const count = await uploadRowsToSupabase(rows);
+            document.getElementById('json-input-area').value = '';
+            closeImportModal();
+            showToast(`Uploaded ${count} PYQ(s) to Supabase Cloud!`, 'success');
+            await syncFromSupabase();
+          } finally {
+            btn.disabled = false;
+            btn.textContent = 'Import Questions';
+          }
         } catch (err) {
-          errEl.textContent = 'Import Error: ' + err.message;
+          errEl.textContent = 'Upload Error: ' + err.message;
           errEl.classList.remove('hidden');
         }
       });
@@ -2618,6 +2849,11 @@
     }
 
     const AUTH_STORAGE_KEY = 'pyq_master_auth_session_v1';
+    const ADMIN_EMAILS = ['er.sonu.mlvtec@gmail.com'];
+    function isAdminUser() {
+      const email = currentAuthSession && currentAuthSession.user && currentAuthSession.user.email;
+      return Boolean(email && ADMIN_EMAILS.includes(email.toLowerCase()));
+    }
     let currentAuthMode = 'login';
     let currentAuthSession = null;
 
@@ -2713,6 +2949,14 @@
       } else {
         if (overlay) overlay.classList.remove('hidden');
         if (nameLabel) nameLabel.textContent = 'Login';
+      }
+      const adminBtn = document.getElementById('open-import-btn');
+      if (adminBtn) {
+        if (isAdminUser()) {
+          adminBtn.classList.remove('hidden');
+        } else {
+          adminBtn.classList.add('hidden');
+        }
       }
       if (window.lucide) lucide.createIcons();
     }
