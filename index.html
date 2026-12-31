@@ -211,6 +211,61 @@
     body.dark-mode .text-indigo-700 {
       color: #7dd3fc !important;
     }
+
+    /* === Modern Gradient Feature Tiles (Reference Grid Style) === */
+    .hub-tile {
+      position: relative;
+      overflow: hidden;
+      border-radius: 1.05rem;
+      transition: transform 0.14s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+    .hub-tile::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.03) 45%, transparent 46%, rgba(255,255,255,0.06) 65%, transparent 66%);
+      pointer-events: none;
+    }
+    .hub-tile:active {
+      transform: scale(0.97);
+    }
+    .tile-purple-lg {
+      background: linear-gradient(145deg, #6b2fa0 0%, #8643b8 55%, #5b2489 100%);
+      border: 1.5px solid rgba(192, 132, 252, 0.55);
+      box-shadow: 0 8px 22px rgba(107, 47, 160, 0.28);
+    }
+    .tile-gold-lg {
+      background: linear-gradient(145deg, #5c4c26 0%, #6f5d2f 55%, #4a3d1e 100%);
+      border: 1.5px solid rgba(250, 204, 21, 0.45);
+      box-shadow: 0 8px 22px rgba(92, 76, 38, 0.28);
+    }
+    .tile-blue {
+      background: linear-gradient(135deg, #1b3668 0%, #254b8c 100%);
+      border: 1.5px solid rgba(96, 165, 250, 0.42);
+    }
+    .tile-indigo {
+      background: linear-gradient(135deg, #3c2b73 0%, #523b96 100%);
+      border: 1.5px solid rgba(167, 139, 250, 0.42);
+    }
+    .tile-crimson {
+      background: linear-gradient(135deg, #572328 0%, #732f36 100%);
+      border: 1.5px solid rgba(248, 113, 113, 0.42);
+    }
+    .tile-plum {
+      background: linear-gradient(135deg, #5c2a44 0%, #7a385b 100%);
+      border: 1.5px solid rgba(244, 114, 182, 0.42);
+    }
+    .tile-violet {
+      background: linear-gradient(135deg, #4b235c 0%, #66307d 100%);
+      border: 1.5px solid rgba(192, 132, 252, 0.42);
+    }
+    .tile-steel {
+      background: linear-gradient(135deg, #1b3b6b 0%, #244f8f 100%);
+      border: 1.5px solid rgba(56, 189, 248, 0.42);
+    }
+    #side-drawer-panel {
+      transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
   </style>
   <meta name="theme-color" content="#0d9488" />
   <link rel="manifest" href="manifest.json" />
@@ -324,82 +379,146 @@
   <!-- Toast Notification -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Top App Bar -->
+  <!-- Top App Bar (Clean: 3-Line Menu + Brand + Phone Mode + Dark/Light) -->
   <header id="main-header" class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-sm">
-    <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-2 sm:gap-3">
-      <button id="brand-home-btn" type="button" class="flex items-center gap-2.5 text-left focus:outline-none">
-        <div class="brand-icon-themed w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-sm shrink-0">
-          <i data-lucide="book-open-check" class="w-5 h-5"></i>
-        </div>
-        <div class="leading-tight">
-          <div class="font-extrabold text-slate-900 text-base tracking-tight">PYQ Master</div>
-          <div class="text-[11px] font-medium text-slate-500 hidden sm:block">RPSC • Railway • SSC • Other Exams</div>
-        </div>
-      </button>
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- 3-Line Hamburger Menu Button -->
+        <button id="open-drawer-btn" type="button" class="p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition shrink-0" title="Open Menu &amp; Settings" aria-label="Open Menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
 
-      <div class="flex items-center gap-1.5 sm:gap-2">
-        <!-- Theme Palette Cycle Button -->
-        <button id="theme-cycle-btn" type="button" class="mobile-hide-in-header px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1 transition" title="Switch Color Theme (Navy+Gold / Indigo+Mint / Warm Paper)">
-          <i data-lucide="palette" class="w-3.5 h-3.5 text-amber-600"></i>
-          <span id="theme-cycle-label" class="hidden lg:inline">Navy</span>
+        <button id="brand-home-btn" type="button" class="flex items-center gap-2 text-left focus:outline-none min-w-0">
+          <div class="brand-icon-themed w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <i data-lucide="book-open-check" class="w-4 h-4"></i>
+          </div>
+          <div class="leading-tight truncate">
+            <div class="font-extrabold text-slate-900 text-base tracking-tight truncate">Boost-Up</div>
+            <div class="text-[10px] font-medium text-slate-500 hidden sm:block">RPSC • Railway • SSC • CET</div>
+          </div>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Phone Mode Toggle (Always visible right at top) -->
+        <button id="phone-view-toggle-btn" type="button" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-teal-50 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition" title="Toggle Phone Mode">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span id="phone-view-label">Phone</span>
         </button>
 
         <!-- Light / Dark Mode Toggle -->
-        <button id="dark-mode-toggle-btn" type="button" class="px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1 transition" title="Toggle Dark / Light Mode">
-          <i id="dark-mode-icon" data-lucide="moon" class="w-3.5 h-3.5 text-indigo-600"></i>
-        </button>
-
-        <!-- Phone View Toggle -->
-        <button id="phone-view-toggle-btn" type="button" class="mobile-hide-in-header px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-teal-50 text-xs font-semibold text-slate-700 flex items-center gap-1 transition" title="Toggle Phone View (Compact 1-Screen + Sticky Next/Prev)">
-          <i data-lucide="smartphone" class="w-3.5 h-3.5 text-teal-600"></i>
-          <span id="phone-view-label" class="hidden sm:inline">Phone View</span>
-        </button>
-
-        <!-- Font Size Controls -->
-        <div class="mobile-hide-in-header flex items-center rounded-lg border border-slate-200 bg-slate-50 overflow-hidden">
-          <button id="font-dec-btn" type="button" class="px-2 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-200 transition" title="Decrease Font Size">A-</button>
-          <button id="font-inc-btn" type="button" class="px-2 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-200 border-l border-slate-200 transition" title="Increase Font Size">A+</button>
-        </div>
-
-        <!-- Language Toggle -->
-        <button id="lang-toggle-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition" title="Switch Language">
-          <i data-lucide="languages" class="w-3.5 h-3.5 text-teal-600"></i>
-          <span id="lang-toggle-label">हिंदी (HI)</span>
-        </button>
-
-        <!-- Bookmarks Button -->
-        <button id="nav-bookmarks-btn" type="button" class="mobile-hide-in-header px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-amber-50 hover:border-amber-200 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition">
-          <i data-lucide="bookmark" class="w-3.5 h-3.5 text-amber-500"></i>
-          <span class="hidden sm:inline">Saved</span>
-          <span id="bookmark-count-badge" class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">0</span>
-        </button>
-
-        <!-- Sync Cloud Button -->
-        <button id="sync-cloud-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-teal-200 bg-teal-50 hover:bg-teal-100 text-xs font-semibold text-teal-700 flex items-center gap-1.5 transition" title="Sync PYQs from Supabase">
-          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Sync</span>
-        </button>
-
-        <!-- Share App Button -->
-        <button id="share-app-btn" type="button" class="mobile-hide-in-header px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition" title="Share App Link">
-          <i data-lucide="share-2" class="w-3.5 h-3.5 text-teal-600"></i>
-          <span class="hidden md:inline">Share</span>
-        </button>
-
-        <!-- Account / Logout Button -->
-        <button id="account-menu-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-rose-50 hover:border-rose-200 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition" title="Account & Logout">
-          <i data-lucide="user-circle" class="w-4 h-4 text-teal-700"></i>
-          <span id="account-name-label" class="hidden sm:inline max-w-[90px] truncate">Account</span>
-        </button>
-
-        <!-- Admin Upload Button (Visible only to Admin) -->
-        <button id="open-import-btn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition" title="Admin Cloud Upload">
-          <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
-          <span>Admin Upload</span>
+        <button id="dark-mode-toggle-btn" type="button" class="p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center justify-center transition" title="Toggle Dark / Light Mode">
+          <i id="dark-mode-icon" data-lucide="sun" class="w-4 h-4 text-amber-400"></i>
         </button>
       </div>
     </div>
   </header>
+
+  <!-- Slide-Out Side Menu Drawer (Settings, Themes, Admin Upload, Login/Logout) -->
+  <div id="side-drawer-overlay" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex">
+    <aside id="side-drawer-panel" class="w-80 max-w-[85vw] bg-white h-full shadow-2xl border-r border-slate-200 flex flex-col overflow-hidden">
+      <!-- Drawer Header -->
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="brand-icon-themed w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center">
+            <i data-lucide="book-open-check" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="font-extrabold text-sm text-slate-900">Boost-Up Menu</div>
+            <div class="text-[11px] text-slate-500">Settings &amp; Account</div>
+          </div>
+        </div>
+        <button id="close-drawer-btn" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Drawer Body -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        <!-- Account Profile Card -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-teal-600/15 text-teal-700 flex items-center justify-center shrink-0">
+              <i data-lucide="user-circle" class="w-6 h-6"></i>
+            </div>
+            <div class="min-w-0">
+              <div id="account-name-label" class="text-sm font-bold text-slate-900 truncate">Student</div>
+              <div id="drawer-user-email" class="text-[11px] text-slate-500 truncate">Not signed in</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="account-menu-btn" type="button" class="py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition">Account</button>
+            <button id="drawer-logout-btn" type="button" class="py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+              <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+              <span>Logout</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Admin Upload Button (Visible ONLY to Admin email) -->
+        <button id="open-import-btn" type="button" class="hidden w-full py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition">
+          <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+          <span>Admin Cloud Upload (CSV/JSON)</span>
+        </button>
+
+        <!-- Display & Settings -->
+        <div class="space-y-2.5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-1">Settings</div>
+
+          <!-- Color Theme -->
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700">Color Theme</span>
+              <button id="theme-cycle-btn" type="button" class="text-[11px] font-semibold text-teal-600">
+                <span id="theme-cycle-label">Navy &amp; Gold</span>
+              </button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-pick-theme="navy" class="py-1.5 rounded-lg bg-slate-900 text-amber-300 text-[11px] font-bold">Navy</button>
+              <button type="button" data-pick-theme="indigo" class="py-1.5 rounded-lg bg-indigo-600 text-white text-[11px] font-bold">Indigo</button>
+              <button type="button" data-pick-theme="paper" class="py-1.5 rounded-lg bg-emerald-800 text-amber-50 text-[11px] font-bold">Paper</button>
+            </div>
+          </div>
+
+          <!-- Language & Font Size -->
+          <div class="grid grid-cols-2 gap-2">
+            <button id="lang-toggle-btn" type="button" class="py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="languages" class="w-3.5 h-3.5 text-teal-600"></i>
+              <span id="lang-toggle-label">हिंदी (HI)</span>
+            </button>
+            <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5">
+              <span class="text-[11px] font-bold text-slate-600">Font</span>
+              <div class="flex items-center gap-1">
+                <button id="font-dec-btn" type="button" class="px-2 py-1 rounded-md bg-white border border-slate-300 text-xs font-bold text-slate-700">A-</button>
+                <button id="font-inc-btn" type="button" class="px-2 py-1 rounded-md bg-white border border-slate-300 text-xs font-bold text-slate-700">A+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Tools -->
+        <div class="space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-1">Quick Actions</div>
+
+          <button id="sync-cloud-btn" type="button" class="w-full py-2.5 px-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 flex items-center justify-between transition">
+            <span class="flex items-center gap-2"><i data-lucide="refresh-cw" class="w-4 h-4 text-teal-600"></i>Sync Cloud PYQs</span>
+            <span class="text-[10px] text-slate-500">Supabase</span>
+          </button>
+
+          <button id="nav-bookmarks-btn" type="button" class="w-full py-2.5 px-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 flex items-center justify-between transition">
+            <span class="flex items-center gap-2"><i data-lucide="bookmark" class="w-4 h-4 text-amber-500"></i>Saved Bookmarks</span>
+            <span id="bookmark-count-badge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">0</span>
+          </button>
+
+          <button id="share-app-btn" type="button" class="w-full py-2.5 px-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 flex items-center justify-between transition">
+            <span class="flex items-center gap-2"><i data-lucide="share-2" class="w-4 h-4 text-indigo-500"></i>Share App Link</span>
+            <span class="text-[10px] text-slate-500">WhatsApp</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+    <div id="side-drawer-backdrop" class="flex-1"></div>
+  </div>
 
   <!-- Main Content Area -->
   <main id="app-root" class="flex-1 max-w-6xl w-full mx-auto px-4 py-5"></main>
@@ -1374,7 +1493,7 @@
       });
       const paperList = Object.values(paperGroups).sort((a, b) => b.count - a.count).slice(0, 12);
       const paperCardsHtml = paperList.length > 0 ? `
-          <section class="space-y-2.5">
+          <section id="paper-series-section" class="space-y-2.5">
             <div class="flex items-center justify-between">
               <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Paper-wise Test Series</h2>
               <span class="text-[11px] font-semibold text-slate-500">${paperList.length} paper(s)</span>
@@ -1405,31 +1524,93 @@
 
       return `
         <div class="space-y-6 pb-16">
-          <!-- Hero Banner -->
-          <section class="hero-themed bg-gradient-to-r from-teal-700 via-teal-600 to-cyan-600 rounded-2xl p-5 sm:p-6 text-white shadow-sm">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div>
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-semibold mb-2">
-                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                  <span>Smart PYQ Practice &amp; CBT Exam Platform</span>
-                </div>
-                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Master Previous Year Questions — Exam Ready</h1>
-                <p class="text-xs sm:text-sm text-teal-50 mt-1 max-w-xl">Practice topic-wise with instant bilingual solutions or take full CBT mock tests with section tabs, per-question timer, negative marking, and smart re-attempts.</p>
+          <!-- What Are You Looking For — Rich Gradient 2-Column Grid -->
+          <section class="space-y-3.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-1 h-5 rounded-full bg-sky-500 inline-block"></span>
+                <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">What are you looking for</h1>
               </div>
-              <div class="grid grid-cols-3 gap-3 bg-white/10 rounded-xl px-4 py-3 border border-white/15 shrink-0">
-                <div class="text-center pr-2 border-r border-white/20">
-                  <div class="text-xl font-extrabold">${state.questions.length}</div>
-                  <div class="text-[10px] uppercase tracking-wider text-teal-100">PYQ Bank</div>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">${state.questions.length} PYQs • ${state.dailySolved} Today</span>
+            </div>
+
+            <!-- Row 1: Two Tall Feature Tiles -->
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" data-hub-action="abhyas" class="hub-tile tile-purple-lg text-left p-4 min-h-[148px] flex flex-col justify-between text-white">
+                <div>
+                  <div class="text-sm sm:text-base font-extrabold leading-snug">Abhyas Mode</div>
+                  <p class="text-[11px] sm:text-xs text-purple-100/90 mt-1.5 leading-relaxed">Active recall revision &amp; mastered tracking</p>
                 </div>
-                <div class="text-center pr-2 border-r border-white/20">
-                  <div class="text-xl font-extrabold">${state.dailySolved}</div>
-                  <div class="text-[10px] uppercase tracking-wider text-teal-100">Today</div>
+                <div class="flex items-end justify-between mt-3">
+                  <span class="px-2 py-0.5 rounded-md bg-orange-500 text-white text-[10px] font-extrabold tracking-wide shadow-xs">NEW</span>
+                  <div class="w-9 h-9 rounded-xl bg-purple-400/25 flex items-center justify-center">
+                    <i data-lucide="repeat" class="w-5 h-5 text-purple-200"></i>
+                  </div>
                 </div>
-                <div class="text-center">
-                  <div class="text-xl font-extrabold">${state.bookmarks.length}</div>
-                  <div class="text-[10px] uppercase tracking-wider text-teal-100">Saved</div>
+              </button>
+
+              <button type="button" data-hub-action="papers" class="hub-tile tile-gold-lg text-left p-4 min-h-[148px] flex flex-col justify-between text-white">
+                <div>
+                  <div class="text-sm sm:text-base font-extrabold leading-snug">Previous Year Papers</div>
+                  <p class="text-[11px] sm:text-xs text-amber-100/90 mt-1.5 leading-relaxed">Access all ${state.questions.length}+ PYQs of all exams</p>
                 </div>
-              </div>
+                <div class="flex items-end justify-end mt-3">
+                  <div class="w-9 h-9 rounded-xl bg-amber-400/25 flex items-center justify-center">
+                    <i data-lucide="file-text" class="w-5 h-5 text-amber-300"></i>
+                  </div>
+                </div>
+              </button>
+            </div>
+
+            <!-- Rows 2-4: Six Sleek 2-Column Gradient Tiles -->
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" data-hub-action="practice" class="hub-tile tile-blue text-left p-3.5 min-h-[82px] flex items-center justify-between gap-2 text-white">
+                <div>
+                  <div class="text-xs sm:text-sm font-extrabold leading-snug">Practice<br/>Section</div>
+                  <div class="text-[10px] text-sky-200/80 mt-0.5">${filtered.length} Qs Ready</div>
+                </div>
+                <i data-lucide="zap" class="w-6 h-6 text-sky-300/70 shrink-0"></i>
+              </button>
+
+              <button type="button" data-hub-action="mock" class="hub-tile tile-indigo text-left p-3.5 min-h-[82px] flex items-center justify-between gap-2 text-white">
+                <div>
+                  <div class="text-xs sm:text-sm font-extrabold leading-snug">Live CBT<br/>Mock Tests</div>
+                  <div class="text-[10px] text-indigo-200/80 mt-0.5">Auto Timer • 5 Opts</div>
+                </div>
+                <i data-lucide="clipboard-check" class="w-6 h-6 text-indigo-300/70 shrink-0"></i>
+              </button>
+
+              <button type="button" data-hub-exam="RPSC" class="hub-tile tile-crimson text-left p-3.5 min-h-[82px] flex items-center justify-between gap-2 text-white">
+                <div>
+                  <div class="text-xs sm:text-sm font-extrabold leading-snug">RPSC<br/>Exams</div>
+                  <div class="text-[10px] text-rose-200/80 mt-0.5">${examCounts.RPSC} Questions</div>
+                </div>
+                <i data-lucide="landmark" class="w-6 h-6 text-rose-300/70 shrink-0"></i>
+              </button>
+
+              <button type="button" data-hub-exam="SSC" class="hub-tile tile-plum text-left p-3.5 min-h-[82px] flex items-center justify-between gap-2 text-white">
+                <div>
+                  <div class="text-xs sm:text-sm font-extrabold leading-snug">SSC<br/>Exams</div>
+                  <div class="text-[10px] text-pink-200/80 mt-0.5">${examCounts.SSC} Questions</div>
+                </div>
+                <i data-lucide="award" class="w-6 h-6 text-pink-300/70 shrink-0"></i>
+              </button>
+
+              <button type="button" data-hub-exam="Railway" class="hub-tile tile-violet text-left p-3.5 min-h-[82px] flex items-center justify-between gap-2 text-white">
+                <div>
+                  <div class="text-xs sm:text-sm font-extrabold leading-snug">Railway<br/>(RRB)</div>
+                  <div class="text-[10px] text-purple-200/80 mt-0.5">${examCounts.Railway} Questions</div>
+                </div>
+                <i data-lucide="train-front" class="w-6 h-6 text-purple-300/70 shrink-0"></i>
+              </button>
+
+              <button type="button" data-hub-exam="Other" class="hub-tile tile-steel text-left p-3.5 min-h-[82px] flex items-center justify-between gap-2 text-white">
+                <div>
+                  <div class="text-xs sm:text-sm font-extrabold leading-snug">CET &amp; Other<br/>Exams</div>
+                  <div class="text-[10px] text-sky-200/80 mt-0.5">${examCounts.Other} Questions</div>
+                </div>
+                <i data-lucide="graduation-cap" class="w-6 h-6 text-sky-300/70 shrink-0"></i>
+              </button>
             </div>
           </section>
 
@@ -2375,6 +2556,37 @@
           else if (action === 'mock') openInstructions(paperQs, tag);
         });
       });
+      document.querySelectorAll('[data-hub-action]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const act = btn.getAttribute('data-hub-action');
+          let qs = getFilteredQuestions();
+          if (state.shuffleQuestions) qs = shuffleArray(qs);
+          if (act === 'papers') {
+            const sec = document.getElementById('paper-series-section');
+            if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } else if (act === 'abhyas') {
+            if (qs.length > 0) startAbhyas(qs);
+            else showToast('No matching questions found', 'error');
+          } else if (act === 'practice') {
+            if (qs.length > 0) startPractice(qs);
+            else showToast('No matching questions found', 'error');
+          } else if (act === 'mock') {
+            if (qs.length > 0) {
+              const title = `${state.selectedExam === 'All' ? 'Combined' : state.selectedExam} CBT Mock (${qs.length} Qs)`;
+              openInstructions(qs, title);
+            } else showToast('No matching questions found', 'error');
+          }
+        });
+      });
+      document.querySelectorAll('[data-hub-exam]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedExam = btn.getAttribute('data-hub-exam');
+          state.selectedSubject = 'All';
+          render();
+          const sec = document.getElementById('paper-series-section');
+          if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
     }
 
     function bindDynamicEvents() {
@@ -3293,6 +3505,8 @@
         if (nameLabel) nameLabel.textContent = fullName;
         if (modalName) modalName.textContent = fullName;
         if (modalEmail) modalEmail.textContent = user.email || '';
+        const dEmail = document.getElementById('drawer-user-email');
+        if (dEmail) dEmail.textContent = user.email || '';
       } else {
         if (overlay) overlay.classList.remove('hidden');
         if (nameLabel) nameLabel.textContent = 'Login';
@@ -3535,7 +3749,7 @@
           btn.classList.add('bg-slate-50', 'text-slate-700', 'border-slate-200');
         }
       }
-      if (lbl) lbl.textContent = enabled ? 'Phone View ON' : 'Phone View';
+      if (lbl) lbl.textContent = enabled ? 'Phone ON' : 'Phone';
     }
 
     function initPhoneView() {
@@ -3587,10 +3801,12 @@
 
     function initThemeAndNav() {
       let savedTheme = 'navy';
-      let savedDark = false;
+      let savedDark = true;
       try {
         savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'navy';
-        savedDark = localStorage.getItem(DARK_STORAGE_KEY) === '1';
+        const rawDark = localStorage.getItem(DARK_STORAGE_KEY);
+        if (rawDark === '0') savedDark = false;
+        else if (rawDark === '1') savedDark = true;
       } catch (e) {}
       applyColorTheme(savedTheme);
       applyDarkMode(savedDark);
@@ -3614,6 +3830,27 @@
           showToast(nextDark ? 'Dark Mode ON (Night Study)' : 'Light Mode ON', 'info');
         });
       }
+
+      const drawerOverlay = document.getElementById('side-drawer-overlay');
+      const openDrawerBtn = document.getElementById('open-drawer-btn');
+      const closeDrawerBtn = document.getElementById('close-drawer-btn');
+      const drawerBackdrop = document.getElementById('side-drawer-backdrop');
+      const closeDrawer = () => { if (drawerOverlay) drawerOverlay.classList.add('hidden'); };
+      if (openDrawerBtn) openDrawerBtn.addEventListener('click', () => {
+        if (drawerOverlay) drawerOverlay.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      });
+      if (closeDrawerBtn) closeDrawerBtn.addEventListener('click', closeDrawer);
+      if (drawerBackdrop) drawerBackdrop.addEventListener('click', closeDrawer);
+      ['open-import-btn', 'nav-bookmarks-btn', 'sync-cloud-btn', 'share-app-btn', 'account-menu-btn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', closeDrawer);
+      });
+      const drawerLogoutBtn = document.getElementById('drawer-logout-btn');
+      if (drawerLogoutBtn) drawerLogoutBtn.addEventListener('click', () => {
+        closeDrawer();
+        handleLogout();
+      });
 
       document.querySelectorAll('[data-pick-theme]').forEach(btn => {
         btn.addEventListener('click', () => {
