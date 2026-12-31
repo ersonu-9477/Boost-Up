@@ -3917,8 +3917,8 @@
         if (!item || typeof item !== 'object') return null;
 
         // 1) Options: support array, JSON string, object {A,B,C,D}, Option_A..D, option1..4, opt1..4, op_a..d
-        let optsEn = extractOptionArray(item.options_en ?? item.opts_en ?? item.options ?? item.opts ?? item.choices ?? item.answers);
-        let optsHi = extractOptionArray(item.options_hi ?? item.opts_hi ?? item.options ?? item.opts ?? item.choices ?? item.answers);
+        let optsEn = extractOptionArray(item.options_en ?? item.opts_en ?? item.options ?? item.opts ?? item.choices ?? item.answers ?? item.o);
+        let optsHi = extractOptionArray(item.options_hi ?? item.opts_hi ?? item.options ?? item.opts ?? item.choices ?? item.answers ?? item.o);
         if (optsEn.length < 4 && optsHi.length < 4) {
           const pick = (...vals) => vals.find(v => v !== undefined && v !== null && String(v).trim() !== '');
           const a = pick(item.option_a, item.Option_A, item['option a'], item.opt_a, item.op_a, item.option1, item.opt1, item.a);
@@ -3947,7 +3947,7 @@
         if (!qEn && !qHi) return null;
 
         // 3) Correct option index: support 0-3, 1-4, A-D, or exact option text match
-        let rawCorrect = item.correct ?? item.correct_index ?? item.correctIndex ?? item.correct_option ?? item.correctOption ?? item.correct_ans ?? item.answer_index ?? item.ans_index ?? item.answer ?? item.ans ?? item.right;
+        let rawCorrect = item.correct ?? item.correct_index ?? item.correctIndex ?? item.correct_option ?? item.correctOption ?? item.correct_ans ?? item.answer_index ?? item.ans_index ?? item.answer ?? item.ans ?? item.right ?? item.a;
         let corr = parseCorrectIndex(rawCorrect);
         if (typeof rawCorrect === 'string' && rawCorrect.trim().length > 2) {
           const normRaw = rawCorrect.trim().toLowerCase();
@@ -3960,9 +3960,10 @@
         }
 
         // 4) Subject, Tag (Separate Test Name), Exam, Explanation
-        const subject = String(item.subject || item.topic_name || item.topic || item.parent_chapter || item.section || item.category || 'General').trim();
+        const subject = String(item.subject || item.partName || item.part_name || item.topic_name || item.topic || item.parent_chapter || item.section || item.category || 'General').trim();
         const tag = String(
           item.tag ||
+          item.fullTitle ||
           item.test_name ||
           item.testName ||
           item.paper_name ||
@@ -3976,8 +3977,9 @@
         ).trim();
         const exam = detectExamCategory(item);
         const shiftNote = item.exam_shift ? `[${String(item.exam_shift).trim()}]\n` : '';
-        const baseExpEn = stripBookRefs(item.exp_en || item.explanation_en || item.explanation || item.solution || item.sol || item.exp || item.desc || item.note || item.exp_hi || '');
-        const baseExpHi = stripBookRefs(item.exp_hi || item.explanation_hi || item.explanation || item.solution || item.sol || item.exp || item.desc || item.note || item.exp_en || '');
+        const srcNote = item.src ? `\n[स्त्रोत: ${String(item.src).trim()}]` : '';
+        const baseExpEn = stripBookRefs((item.exp_en || item.explanation_en || item.explanation || item.solution || item.sol || item.exp || item.e || item.desc || item.note || item.exp_hi || '') + (srcNote && !String(item.e || item.explanation || '').includes(String(item.src || '').trim()) ? srcNote : ''));
+        const baseExpHi = stripBookRefs((item.exp_hi || item.explanation_hi || item.explanation || item.solution || item.sol || item.exp || item.e || item.desc || item.note || item.exp_en || '') + (srcNote && !String(item.e || item.explanation || '').includes(String(item.src || '').trim()) ? srcNote : ''));
         const expEn = (shiftNote && !baseExpEn.includes(String(item.exam_shift || '').trim())) ? (shiftNote + baseExpEn) : baseExpEn;
         const expHi = (shiftNote && !baseExpHi.includes(String(item.exam_shift || '').trim())) ? (shiftNote + baseExpHi) : baseExpHi;
 
@@ -4147,6 +4149,7 @@
           Array.isArray(o.choices) || Array.isArray(o.answers) ||
           (o.options && typeof o.options === 'object' && Object.keys(o.options).length >= 4) ||
           (o.opts && typeof o.opts === 'object' && Object.keys(o.opts).length >= 4) ||
+          (o.o && typeof o.o === 'object' && Object.keys(o.o).length >= 4) ||
           (o.option_a && o.option_b) || (o.Option_A && o.Option_B) ||
           (o.opt_a && o.opt_b) || (o.op_a && o.op_b) ||
           (o.option1 && o.option2) || (o.opt1 && o.opt2) ||
@@ -4157,13 +4160,16 @@
 
       function collectTestsFromParsedData(data, fallbackTestName, outItems, depth = 0) {
         if (!data || typeof data !== 'object' || depth > 8) return;
-        const pushQList = (arr, testLabel) => {
+        const pushQList = (arr, testLabel, subjLabel) => {
           if (!Array.isArray(arr)) return;
           for (const q of arr) {
             if (!looksLikeQuestionObj(q)) continue;
             const copy = Object.assign({}, q);
             if (!copy.tag && !copy.test_name && !copy.testName && !copy.paper && !copy.paper_name && !copy.paperName) {
               copy.tag = String(testLabel || fallbackTestName || 'HTML Test').trim();
+            }
+            if (!copy.subject && !copy.partName && subjLabel) {
+              copy.subject = String(subjLabel).trim();
             }
             outItems.push(copy);
           }
@@ -4178,20 +4184,21 @@
           }
           data.forEach((item, idx) => {
             if (!item || typeof item !== 'object') return;
-            const itemTitle = String(item.title || item.name || item.test_name || item.testName || item.paper || item.paper_name || item.label || item.tag || `${fallbackTestName} — Test ${idx + 1}`).trim();
+            const itemTitle = String(item.fullTitle || item.title || item.name || item.test_name || item.testName || item.paper || item.paper_name || item.label || item.tag || `${fallbackTestName} — Test ${idx + 1}`).trim();
             collectTestsFromParsedData(item, itemTitle, outItems, depth + 1);
           });
           return;
         }
 
-        const ownLabel = String(data.title || data.name || data.test_name || data.testName || data.paper || data.paper_name || data.label || fallbackTestName || 'HTML Test').trim();
+        const ownLabel = String(data.fullTitle || data.title || data.name || data.test_name || data.testName || data.paper || data.paper_name || data.label || fallbackTestName || 'HTML Test').trim();
+        const ownSubj = String(data.subject || data.partName || data.part_name || '').trim();
         for (const [k, v] of Object.entries(data)) {
           if (!v || typeof v !== 'object') continue;
           if (Array.isArray(v)) {
             const qCount = v.filter(looksLikeQuestionObj).length;
             if (qCount >= 1) {
               const labelForArr = /^(questions|qs|items|mcqs|data|list|entries)$/i.test(k) ? ownLabel : String(k).trim();
-              pushQList(v, labelForArr);
+              pushQList(v, labelForArr, ownSubj);
             } else {
               const childLabel = /^(tests|papers|quizzes|mocktests|sets|sections|exams|modules|chapters|topics|data|list)$/i.test(k) ? ownLabel : String(k).trim();
               collectTestsFromParsedData(v, childLabel, outItems, depth + 1);
@@ -4249,7 +4256,7 @@
             const litStart = am.index + am[0].length - 1;
             const lit = extractBalancedLiteral(code, litStart);
             if (!lit || lit.text.length < 25) continue;
-            if (!/(question|q_en|q_hi|qText|ques|stem|options|opts|choices|option_a|Option_A|opt1|option1|correct|answer|\bans\b)/i.test(lit.text)) continue;
+            if (!/(question|q_en|q_hi|qText|ques|stem|options|opts|choices|option_a|Option_A|opt1|option1|correct|answer|\bans\b|"o"\s*:|\bo\s*:)/i.test(lit.text)) continue;
             try {
               const val = (new Function('"use strict"; return (' + lit.text + ');'))();
               const labelHint = /test|paper|set|mock|quiz|part|sheet|exam/i.test(varName)
