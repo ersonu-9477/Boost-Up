@@ -767,6 +767,19 @@
 
         <!-- Admin Pro Users Unlock Panel -->
         <div id="pro-admin-panel" class="hidden space-y-4">
+          <div class="rounded-xl border border-teal-200 bg-teal-50/60 p-3.5 space-y-2.5">
+            <div class="text-xs font-extrabold text-teal-900">Instant Auto-Unlock Payment Links (Razorpay / Cashfree)</div>
+            <p class="text-[11px] text-teal-800">Apna Payment Link paste karein — student pay karte hi bina screenshot ke turant Pro unlock ho jayega.</p>
+            <div class="grid grid-cols-1 gap-2">
+              <input id="admin-paylink-49" type="url" placeholder="₹49 (1 Month) Payment Link (e.g. https://rzp.io/l/...)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+              <input id="admin-paylink-99" type="url" placeholder="₹99 (3 Months) Payment Link (e.g. https://rzp.io/l/...)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+              <input id="admin-paylink-199" type="url" placeholder="₹199 (1 Year) Payment Link (e.g. https://rzp.io/l/...)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <button id="copy-redirect-url-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-teal-300 bg-white text-[11px] font-bold text-teal-800 hover:bg-teal-50">Copy Auto-Unlock Redirect URL</button>
+              <button id="save-paylinks-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-xs">Save Payment Links</button>
+            </div>
+          </div>
           <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-900">
             <strong>1-Click Pro Unlock:</strong> Student ka login email daalein aur validity select karke <strong>Unlock Pro</strong> daba dein. Unke phone par turant sabhi questions unlock ho jayenge.
           </div>
@@ -829,30 +842,23 @@
           </button>
         </div>
 
-        <!-- QR Code & UPI ID -->
-        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center space-y-2.5">
-          <img src="upi-qr.png" alt="Boost-Up UPI QR Code" class="w-44 h-44 mx-auto rounded-xl border border-slate-200 shadow-xs bg-white object-contain" />
-          <div class="text-xs font-semibold text-slate-600">Scan via PhonePe, GPay, Paytm or BHIM</div>
-          <div class="flex items-center justify-center gap-2">
-            <span class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-mono text-xs font-bold text-slate-800">7740859477@ybl</span>
-            <button id="copy-upi-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Copy</button>
-          </div>
+        <!-- QR Code Only (No Phone Number) -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center space-y-2">
+          <img src="upi-qr.png" alt="Boost-Up Payment QR Code" class="w-48 h-48 mx-auto rounded-xl border border-slate-200 shadow-xs bg-white object-contain" />
+          <div class="text-xs font-semibold text-slate-600">Scan QR via PhonePe, GPay, Paytm or BHIM</div>
         </div>
 
-        <!-- Action Buttons -->
+        <!-- Instant Payment Link Button (No Screenshot Needed) -->
         <div class="space-y-2">
-          <a id="upi-deep-link-btn" href="upi://pay?pa=7740859477@ybl&pn=Boost-Up&am=99&cu=INR&tn=BoostUpPro" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm transition">
-            <i data-lucide="smartphone" class="w-4 h-4"></i>
-            <span id="upi-pay-btn-text">Pay ₹99 via UPI App</span>
-          </a>
-          <button id="send-wa-receipt-btn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm transition">
-            <i data-lucide="message-circle" class="w-4 h-4"></i>
-            <span>Payment ke baad WhatsApp par Screenshot Bhejein</span>
+          <button id="instant-pay-link-btn" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-md transition">
+            <i data-lucide="zap" class="w-4 h-4"></i>
+            <span id="instant-pay-btn-text">Pay ₹99 via Payment Link (Instant Unlock)</span>
           </button>
+          <div id="pro-link-notice" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-amber-800 text-center font-medium"></div>
         </div>
 
         <p class="text-[11px] text-center text-slate-500 leading-relaxed">
-          Payment screenshot bhejne ke 5–10 minute me aapka Pro access unlock ho jayega. Unlock hone ke baad menu me <strong>Sync</strong> dabayein.
+          Payment Link se pay karte hi <strong>bina kisi screenshot ke turant Pro access unlock</strong> ho jayega.
         </p>
       </div>
     </div>
@@ -4644,14 +4650,35 @@
     }
 
     const FREE_QUESTION_LIMIT = 20;
-    const UPI_ID = '7740859477@ybl';
-    const WHATSAPP_NUMBER = '917740859477';
+    const LOCAL_PRO_KEY = 'boost_up_pro_unlock_v1';
+    const LOCAL_PAYLINKS_KEY = 'boost_up_payment_links_v1';
     let userHasPro = false;
     let selectedProAmount = 99;
     let selectedProLabel = '3 Months (₹99)';
+    let paymentLinksMap = { '49': '', '99': '', '199': '' };
+
+    function getConfiguredPaymentLinks() {
+      const cfgLinks = (window.PYQ_CONFIG && window.PYQ_CONFIG.PAYMENT_LINKS) || {};
+      let localLinks = {};
+      try { localLinks = JSON.parse(localStorage.getItem(LOCAL_PAYLINKS_KEY) || '{}') || {}; } catch (e) {}
+      return {
+        '49': String(paymentLinksMap['49'] || localLinks['49'] || cfgLinks['49'] || '').trim(),
+        '99': String(paymentLinksMap['99'] || localLinks['99'] || cfgLinks['99'] || '').trim(),
+        '199': String(paymentLinksMap['199'] || localLinks['199'] || cfgLinks['199'] || '').trim()
+      };
+    }
+
+    function hasLocalProUnlock() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(LOCAL_PRO_KEY) || 'null');
+        if (!raw || !raw.active) return false;
+        if (raw.expires_at && new Date(raw.expires_at).getTime() <= Date.now()) return false;
+        return true;
+      } catch (e) { return false; }
+    }
 
     function hasFullProAccess() {
-      return isAdminUser() || userHasPro;
+      return isAdminUser() || userHasPro || hasLocalProUnlock();
     }
 
     function updateProBadgeUI() {
@@ -4661,7 +4688,7 @@
       if (isAdminUser()) {
         lbl.textContent = 'Admin Unlimited Access';
         btn.className = 'w-full py-2.5 px-4 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm';
-      } else if (userHasPro) {
+      } else if (userHasPro || hasLocalProUnlock()) {
         lbl.textContent = 'Pro Member Active ✓';
         btn.className = 'w-full py-2.5 px-4 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm';
       } else {
@@ -4670,8 +4697,97 @@
       }
     }
 
+    async function loadPaymentLinksFromCloud() {
+      const { url, key } = getSupabaseConfig();
+      if (!url || !key) return;
+      try {
+        const res = await fetch(`${url}/rest/v1/app_settings?key=eq.payment_links&select=value&limit=1`, {
+          method: 'GET',
+          headers: { 'apikey': key, 'Accept': 'application/json' }
+        });
+        if (res.ok) {
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows.length > 0 && rows[0].value) {
+            const parsed = JSON.parse(rows[0].value);
+            paymentLinksMap = {
+              '49': String(parsed['49'] || '').trim(),
+              '99': String(parsed['99'] || '').trim(),
+              '199': String(parsed['199'] || '').trim()
+            };
+            try { localStorage.setItem(LOCAL_PAYLINKS_KEY, JSON.stringify(paymentLinksMap)); } catch (e) {}
+            populateAdminPaymentLinkInputs();
+          }
+        }
+      } catch (e) {}
+    }
+
+    function populateAdminPaymentLinkInputs() {
+      const links = getConfiguredPaymentLinks();
+      const i49 = document.getElementById('admin-paylink-49');
+      const i99 = document.getElementById('admin-paylink-99');
+      const i199 = document.getElementById('admin-paylink-199');
+      if (i49 && !i49.value) i49.value = links['49'];
+      if (i99 && !i99.value) i99.value = links['99'];
+      if (i199 && !i199.value) i199.value = links['199'];
+    }
+
+    async function activateProAfterPayment(planCode, paymentRef) {
+      const daysMap = { '1m': 30, '49': 30, '3m': 90, '99': 90, '1y': 365, '199': 365 };
+      const days = daysMap[String(planCode || '3m').toLowerCase()] || 90;
+      const expiresAt = new Date(Date.now() + days * 86400000).toISOString();
+      userHasPro = true;
+      try {
+        localStorage.setItem(LOCAL_PRO_KEY, JSON.stringify({ active: true, expires_at: expiresAt, ref: paymentRef || 'instant_link' }));
+      } catch (e) {}
+      updateProBadgeUI();
+
+      // Sync to Supabase pro_users if user is logged in
+      const { url, key } = getSupabaseConfig();
+      const token = currentAuthSession && currentAuthSession.access_token;
+      const email = currentAuthSession && currentAuthSession.user && currentAuthSession.user.email;
+      if (url && key && token && email) {
+        try {
+          await fetch(`${url}/rest/v1/pro_users?on_conflict=email`, {
+            method: 'POST',
+            headers: {
+              'apikey': key,
+              'Authorization': 'Bearer ' + token,
+              'Content-Type': 'application/json',
+              'Prefer': 'resolution=merge-duplicates,return=minimal'
+            },
+            body: JSON.stringify({
+              email: email.toLowerCase(),
+              is_active: true,
+              expires_at: expiresAt,
+              updated_at: new Date().toISOString()
+            })
+          });
+        } catch (e) {}
+      }
+      showToast('Payment Successful! Boost-Up Pro turant unlock ho gaya!', 'success');
+      if (typeof render === 'function') render();
+    }
+
+    async function checkPaymentRedirectCallback() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const rzpPaid = params.get('razorpay_payment_link_status') === 'paid' || Boolean(params.get('razorpay_payment_id'));
+        const genericPaid = params.get('payment_success') === '1' || params.get('pro_paid') === '1' || params.get('status') === 'paid';
+        if (rzpPaid || genericPaid) {
+          const plan = params.get('plan') || sessionStorage.getItem('boost_up_pending_plan') || '3m';
+          const ref = params.get('razorpay_payment_id') || params.get('payment_id') || params.get('ref') || 'paid';
+          await activateProAfterPayment(plan, ref);
+          // Clean query string so reload doesn't re-trigger
+          const cleanUrl = window.location.origin + window.location.pathname + (window.location.hash || '#home');
+          window.history.replaceState({ boostUpApp: true, hash: '#home' }, '', cleanUrl);
+        }
+      } catch (e) {}
+    }
+
     async function checkProStatusFromCloud() {
-      userHasPro = false;
+      userHasPro = hasLocalProUnlock();
+      await loadPaymentLinksFromCloud();
+      await checkPaymentRedirectCallback();
       const { url, key } = getSupabaseConfig();
       const token = currentAuthSession && currentAuthSession.access_token;
       const email = currentAuthSession && currentAuthSession.user && currentAuthSession.user.email;
@@ -4689,7 +4805,7 @@
           if (Array.isArray(rows) && rows.length > 0) {
             const r = rows[0];
             const notExpired = !r.expires_at || new Date(r.expires_at).getTime() > Date.now();
-            userHasPro = Boolean(r.is_active && notExpired);
+            if (r.is_active && notExpired) userHasPro = true;
           }
         }
       } catch (e) {}
@@ -4709,6 +4825,7 @@
     }
 
     async function loadAdminProList() {
+      populateAdminPaymentLinkInputs();
       const listEl = document.getElementById('admin-pro-list');
       if (!listEl) return;
       const { url, key } = getSupabaseConfig();
@@ -4761,19 +4878,18 @@
       const openBtn = document.getElementById('open-pro-modal-btn');
       const modal = document.getElementById('pro-modal');
       const closeBtn = document.getElementById('close-pro-modal-btn');
-      const copyUpiBtn = document.getElementById('copy-upi-btn');
-      const deepLink = document.getElementById('upi-deep-link-btn');
-      const payBtnText = document.getElementById('upi-pay-btn-text');
-      const waBtn = document.getElementById('send-wa-receipt-btn');
+      const payLinkBtn = document.getElementById('instant-pay-link-btn');
+      const payBtnText = document.getElementById('instant-pay-btn-text');
+      const noticeEl = document.getElementById('pro-link-notice');
 
       if (openBtn) openBtn.addEventListener('click', () => {
         const drawer = document.getElementById('side-drawer-overlay');
         if (drawer) drawer.classList.add('hidden');
+        if (noticeEl) noticeEl.classList.add('hidden');
         if (modal) modal.classList.remove('hidden');
         if (window.lucide) lucide.createIcons();
       });
       if (closeBtn) closeBtn.addEventListener('click', () => { if (modal) modal.classList.add('hidden'); });
-      if (copyUpiBtn) copyUpiBtn.addEventListener('click', () => copyTextSafe(UPI_ID));
 
       document.querySelectorAll('.pro-plan-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -4785,15 +4901,66 @@
           });
           btn.classList.remove('border', 'border-slate-200', 'bg-slate-50');
           btn.classList.add('border-2', 'border-amber-500', 'bg-amber-50');
-          if (deepLink) deepLink.href = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=Boost-Up&am=${selectedProAmount}&cu=INR&tn=BoostUpPro`;
-          if (payBtnText) payBtnText.textContent = `Pay ₹${selectedProAmount} via UPI App`;
+          if (payBtnText) payBtnText.textContent = `Pay ₹${selectedProAmount} via Payment Link (Instant Unlock)`;
+          if (noticeEl) noticeEl.classList.add('hidden');
         });
       });
 
-      if (waBtn) waBtn.addEventListener('click', () => {
-        const email = (currentAuthSession && currentAuthSession.user && currentAuthSession.user.email) || 'My Email';
-        const msg = `Namaste! Maine Boost-Up Pro (${selectedProLabel}) ke liye UPI payment kar diya hai.%0AMera Login Email: ${email}%0AKripya Pro access unlock kar dijiye.`;
-        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank');
+      if (payLinkBtn) payLinkBtn.addEventListener('click', () => {
+        const links = getConfiguredPaymentLinks();
+        const targetUrl = links[String(selectedProAmount)] || links['99'] || links['49'] || links['199'];
+        if (!targetUrl) {
+          if (noticeEl) {
+            noticeEl.textContent = 'Payment Link abhi set nahi hai. Admin Panel → Pro Users me apna Razorpay/Cashfree Payment Link save karein, ya upar diya QR code scan karein.';
+            noticeEl.classList.remove('hidden');
+          }
+          return;
+        }
+        const planKey = selectedProAmount === 49 ? '1m' : (selectedProAmount === 199 ? '1y' : '3m');
+        try { sessionStorage.setItem('boost_up_pending_plan', planKey); } catch (e) {}
+        window.location.href = targetUrl;
+      });
+
+      const copyRedirectBtn = document.getElementById('copy-redirect-url-btn');
+      if (copyRedirectBtn) copyRedirectBtn.addEventListener('click', () => {
+        const base = window.location.origin + window.location.pathname;
+        copyTextSafe(`${base}?payment_success=1&plan=3m`);
+      });
+
+      const saveLinksBtn = document.getElementById('save-paylinks-btn');
+      if (saveLinksBtn) saveLinksBtn.addEventListener('click', async () => {
+        const updated = {
+          '49': (document.getElementById('admin-paylink-49')?.value || '').trim(),
+          '99': (document.getElementById('admin-paylink-99')?.value || '').trim(),
+          '199': (document.getElementById('admin-paylink-199')?.value || '').trim()
+        };
+        paymentLinksMap = updated;
+        try { localStorage.setItem(LOCAL_PAYLINKS_KEY, JSON.stringify(updated)); } catch (e) {}
+
+        const { url, key } = getSupabaseConfig();
+        const token = currentAuthSession && currentAuthSession.access_token;
+        if (url && key && token) {
+          try {
+            const res = await fetch(`${url}/rest/v1/app_settings?on_conflict=key`, {
+              method: 'POST',
+              headers: {
+                'apikey': key,
+                'Authorization': 'Bearer ' + token,
+                'Content-Type': 'application/json',
+                'Prefer': 'resolution=merge-duplicates,return=minimal'
+              },
+              body: JSON.stringify({ key: 'payment_links', value: JSON.stringify(updated), updated_at: new Date().toISOString() })
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            setAdminProMsg('Payment Links cloud par save ho gaye! Ab sabhi users ko Instant Payment Link dikhega.', 'success');
+            showToast('Payment Links saved to Cloud!', 'success');
+            return;
+          } catch (err) {
+            setAdminProMsg('Local save ho gaya, lekin Cloud sync ke liye Supabase me app_settings SQL run karein.', 'info');
+            return;
+          }
+        }
+        setAdminProMsg('Payment Links save ho gaye!', 'success');
       });
 
       const grantBtn = document.getElementById('admin-pro-grant-btn');
