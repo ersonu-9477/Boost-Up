@@ -3414,17 +3414,40 @@
         return 0;
       }
 
+      function extractOptionArray(val) {
+        if (!val) return [];
+        if (Array.isArray(val)) return val.map(v => String(v ?? '').trim()).filter(Boolean);
+        if (typeof val === 'object') {
+          const keys = ['A', 'B', 'C', 'D', 'a', 'b', 'c', 'd', '1', '2', '3', '4', '0'];
+          const found = [];
+          for (const k of ['A', 'B', 'C', 'D']) {
+            if (val[k] !== undefined && val[k] !== null) found.push(String(val[k]).trim());
+          }
+          if (found.length >= 4) return found.slice(0, 4);
+          found.length = 0;
+          for (const k of ['a', 'b', 'c', 'd']) {
+            if (val[k] !== undefined && val[k] !== null) found.push(String(val[k]).trim());
+          }
+          if (found.length >= 4) return found.slice(0, 4);
+          const vals = Object.values(val).map(v => String(v ?? '').trim()).filter(Boolean);
+          if (vals.length >= 4) return vals.slice(0, 4);
+          return [];
+        }
+        return parseOptsField(val);
+      }
+
       function normalizeRowForSupabase(item) {
         if (!item || typeof item !== 'object') return null;
 
-        // 1) Options: support options_en/options_hi, generic options/opts/choices, OR separate Option_A..Option_D
-        let optsEn = parseOptsField(item.options_en ?? item.options ?? item.opts ?? item.choices);
-        let optsHi = parseOptsField(item.options_hi ?? item.options ?? item.opts ?? item.choices);
+        // 1) Options: support array, JSON string, object {A,B,C,D}, Option_A..D, option1..4, opt1..4, op_a..d
+        let optsEn = extractOptionArray(item.options_en ?? item.opts_en ?? item.options ?? item.opts ?? item.choices ?? item.answers);
+        let optsHi = extractOptionArray(item.options_hi ?? item.opts_hi ?? item.options ?? item.opts ?? item.choices ?? item.answers);
         if (optsEn.length < 4 && optsHi.length < 4) {
-          const a = item.option_a ?? item['option a'] ?? item.opt_a ?? item.a;
-          const b = item.option_b ?? item['option b'] ?? item.opt_b ?? item.b;
-          const c = item.option_c ?? item['option c'] ?? item.opt_c ?? item.c;
-          const d = item.option_d ?? item['option d'] ?? item.opt_d ?? item.d;
+          const pick = (...vals) => vals.find(v => v !== undefined && v !== null && String(v).trim() !== '');
+          const a = pick(item.option_a, item.Option_A, item['option a'], item.opt_a, item.op_a, item.option1, item.opt1, item.a);
+          const b = pick(item.option_b, item.Option_B, item['option b'], item.opt_b, item.op_b, item.option2, item.opt2, item.b);
+          const c = pick(item.option_c, item.Option_C, item['option c'], item.opt_c, item.op_c, item.option3, item.opt3, item.c);
+          const d = pick(item.option_d, item.Option_D, item['option d'], item.opt_d, item.op_d, item.option4, item.opt4, item.d);
           const separate = [a, b, c, d].map(v => String(v ?? '').trim());
           if (separate.every(v => v.length > 0)) {
             optsEn = separate;
@@ -3435,27 +3458,40 @@
         const finalHi = optsHi.length >= 4 ? optsHi.slice(0, 4) : optsEn.slice(0, 4);
         if (finalEn.length !== 4) return null;
 
-        // 2) Question text: support q_en/q_hi, question, q, text, prompt
-        const qEn = String(item.q_en || item.question_en || item.question || item.q || item.text || item.prompt || item.q_hi || '').trim();
-        const qHi = String(item.q_hi || item.question_hi || item.question || item.q || item.text || item.prompt || item.q_en || '').trim();
+        // 2) Question text: support q_en/q_hi, question, question_text, qText, ques, stem, q, text, prompt, hi, en
+        const qEn = String(
+          item.q_en || item.question_en || item.questionText || item.question_text ||
+          item.qText || item.question || item.ques || item.stem || item.q || item.text || item.prompt || item.en || item.q_hi || item.hi || ''
+        ).trim();
+        const qHi = String(
+          item.q_hi || item.question_hi || item.questionText || item.question_text ||
+          item.qText || item.question || item.ques || item.stem || item.q || item.text || item.prompt || item.hi || item.q_en || item.en || ''
+        ).trim();
         if (!qEn && !qHi) return null;
 
         // 3) Correct option index: support 0-3, 1-4, A-D, or exact option text match
-        let rawCorrect = item.correct ?? item.correct_index ?? item.correctIndex ?? item.correct_option ?? item.correctOption ?? item.answer ?? item.ans ?? item.right;
+        let rawCorrect = item.correct ?? item.correct_index ?? item.correctIndex ?? item.correct_option ?? item.correctOption ?? item.correct_ans ?? item.answer_index ?? item.ans_index ?? item.answer ?? item.ans ?? item.right;
         let corr = parseCorrectIndex(rawCorrect);
-        if (typeof rawCorrect === 'string' && rawCorrect.trim().length > 3) {
-          const matchIdx = finalEn.findIndex(o => o.trim().toLowerCase() === rawCorrect.trim().toLowerCase());
+        if (typeof rawCorrect === 'string' && rawCorrect.trim().length > 2) {
+          const normRaw = rawCorrect.trim().toLowerCase();
+          const matchIdx = finalEn.findIndex(o => o.trim().toLowerCase() === normRaw);
           if (matchIdx >= 0) corr = matchIdx;
+          else {
+            const matchHi = finalHi.findIndex(o => o.trim().toLowerCase() === normRaw);
+            if (matchHi >= 0) corr = matchHi;
+          }
         }
 
         // 4) Subject, Tag (Separate Test Name), Exam, Explanation
-        const subject = String(item.subject || item.topic_name || item.parent_chapter || item.section || 'General').trim();
+        const subject = String(item.subject || item.topic_name || item.topic || item.parent_chapter || item.section || item.category || 'General').trim();
         const tag = String(
           item.tag ||
           item.test_name ||
           item.testName ||
           item.paper_name ||
+          item.paperName ||
           item.paper ||
+          item.set_name ||
           (item.parent_chapter && item.topic_name ? `${item.parent_chapter} — ${item.topic_name}` : '') ||
           item.topic_name ||
           item.exam_shift ||
@@ -3463,8 +3499,8 @@
         ).trim();
         const exam = detectExamCategory(item);
         const shiftNote = item.exam_shift ? `[${String(item.exam_shift).trim()}]\n` : '';
-        const baseExpEn = String(item.exp_en || item.explanation || item.exp_hi || '').trim();
-        const baseExpHi = String(item.exp_hi || item.explanation || item.exp_en || '').trim();
+        const baseExpEn = String(item.exp_en || item.explanation_en || item.explanation || item.solution || item.sol || item.exp || item.desc || item.note || item.exp_hi || '').trim();
+        const baseExpHi = String(item.exp_hi || item.explanation_hi || item.explanation || item.solution || item.sol || item.exp || item.desc || item.note || item.exp_en || '').trim();
         const expEn = (shiftNote && !baseExpEn.includes(String(item.exam_shift || '').trim())) ? (shiftNote + baseExpEn) : baseExpEn;
         const expHi = (shiftNote && !baseExpHi.includes(String(item.exam_shift || '').trim())) ? (shiftNote + baseExpHi) : baseExpHi;
 
@@ -3623,24 +3659,34 @@
 
       function looksLikeQuestionObj(o) {
         if (!o || typeof o !== 'object' || Array.isArray(o)) return false;
-        const hasQ = Boolean(o.q_en || o.q_hi || o.question || o.question_en || o.question_hi || o.q || o.text || o.prompt);
+        const hasQ = Boolean(
+          o.q_en || o.q_hi || o.question || o.question_en || o.question_hi ||
+          o.questionText || o.question_text || o.qText || o.ques || o.stem ||
+          o.q || o.text || o.prompt || o.en || o.hi
+        );
         const hasOpts = Boolean(
           Array.isArray(o.options_en) || Array.isArray(o.options_hi) || Array.isArray(o.options) ||
-          Array.isArray(o.opts) || Array.isArray(o.choices) ||
-          (o.option_a && o.option_b) || (o.Option_A && o.Option_B) || (o.a && o.b && o.c && o.d)
+          Array.isArray(o.opts) || Array.isArray(o.opts_en) || Array.isArray(o.opts_hi) ||
+          Array.isArray(o.choices) || Array.isArray(o.answers) ||
+          (o.options && typeof o.options === 'object' && Object.keys(o.options).length >= 4) ||
+          (o.opts && typeof o.opts === 'object' && Object.keys(o.opts).length >= 4) ||
+          (o.option_a && o.option_b) || (o.Option_A && o.Option_B) ||
+          (o.opt_a && o.opt_b) || (o.op_a && o.op_b) ||
+          (o.option1 && o.option2) || (o.opt1 && o.opt2) ||
+          (o.a && o.b && o.c && o.d)
         );
         return hasQ && hasOpts;
       }
 
-      function collectTestsFromParsedData(data, fallbackTestName, outItems) {
-        if (!data || typeof data !== 'object') return;
+      function collectTestsFromParsedData(data, fallbackTestName, outItems, depth = 0) {
+        if (!data || typeof data !== 'object' || depth > 8) return;
         const pushQList = (arr, testLabel) => {
           if (!Array.isArray(arr)) return;
           for (const q of arr) {
             if (!looksLikeQuestionObj(q)) continue;
             const copy = Object.assign({}, q);
-            if (!copy.tag && !copy.test_name && !copy.testName && !copy.paper && !copy.paper_name) {
-              copy.tag = testLabel || fallbackTestName;
+            if (!copy.tag && !copy.test_name && !copy.testName && !copy.paper && !copy.paper_name && !copy.paperName) {
+              copy.tag = String(testLabel || fallbackTestName || 'HTML Test').trim();
             }
             outItems.push(copy);
           }
@@ -3648,33 +3694,34 @@
 
         if (Array.isArray(data)) {
           if (data.length === 0) return;
-          // Case 1: Array of Test objects [{ title/name: 'Test 1', questions: [...] }, ...]
-          const testObjs = data.filter(x => x && typeof x === 'object' && Array.isArray(x.questions || x.items || x.mcqs || x.data));
-          if (testObjs.length > 0) {
-            testObjs.forEach((t, idx) => {
-              const tName = String(t.title || t.name || t.test_name || t.testName || t.paper || t.tag || `${fallbackTestName} — Test ${idx + 1}`).trim();
-              const qArr = t.questions || t.items || t.mcqs || t.data;
-              pushQList(qArr, tName);
-            });
+          const qCount = data.filter(looksLikeQuestionObj).length;
+          if (qCount >= 1 && qCount >= Math.floor(data.length * 0.5)) {
+            pushQList(data, fallbackTestName);
             return;
           }
-          // Case 2: Direct array of questions
-          pushQList(data, fallbackTestName);
+          data.forEach((item, idx) => {
+            if (!item || typeof item !== 'object') return;
+            const itemTitle = String(item.title || item.name || item.test_name || item.testName || item.paper || item.paper_name || item.label || item.tag || `${fallbackTestName} — Test ${idx + 1}`).trim();
+            collectTestsFromParsedData(item, itemTitle, outItems, depth + 1);
+          });
           return;
         }
 
-        // Case 3: Object containing tests/papers/quizzes array OR map of { "Test 1": [...], "Test 2": [...] }
-        const wrapperArr = data.tests || data.papers || data.quizzes || data.mockTests || data.sets || data.sections || data.questions;
-        if (Array.isArray(wrapperArr)) {
-          collectTestsFromParsedData(wrapperArr, data.title || data.name || fallbackTestName, outItems);
-          return;
-        }
+        const ownLabel = String(data.title || data.name || data.test_name || data.testName || data.paper || data.paper_name || data.label || fallbackTestName || 'HTML Test').trim();
         for (const [k, v] of Object.entries(data)) {
-          if (Array.isArray(v) && v.length > 0 && looksLikeQuestionObj(v[0])) {
-            pushQList(v, String(k).trim());
-          } else if (v && typeof v === 'object' && Array.isArray(v.questions)) {
-            const tName = String(v.title || v.name || k).trim();
-            pushQList(v.questions, tName);
+          if (!v || typeof v !== 'object') continue;
+          if (Array.isArray(v)) {
+            const qCount = v.filter(looksLikeQuestionObj).length;
+            if (qCount >= 1) {
+              const labelForArr = /^(questions|qs|items|mcqs|data|list|entries)$/i.test(k) ? ownLabel : String(k).trim();
+              pushQList(v, labelForArr);
+            } else {
+              const childLabel = /^(tests|papers|quizzes|mocktests|sets|sections|exams|modules|chapters|topics|data|list)$/i.test(k) ? ownLabel : String(k).trim();
+              collectTestsFromParsedData(v, childLabel, outItems, depth + 1);
+            }
+          } else {
+            const childLabel = /^(tests|papers|quizzes|mocktests|sets|sections|data|bank|db)$/i.test(k) ? ownLabel : String(k).trim();
+            collectTestsFromParsedData(v, childLabel, outItems, depth + 1);
           }
         }
       }
@@ -3699,12 +3746,25 @@
           } catch (e) {}
         }
 
-        // 2) Parse JS arrays/objects inside <script> tags
+        // 2) Parse JS arrays/objects & JSON.parse(...) inside <script> tags
         const scriptRe = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
         let sm;
         while ((sm = scriptRe.exec(htmlText)) !== null) {
           const code = sm[1];
           if (!code || code.length < 30) continue;
+
+          // 2a) Check JSON.parse('...') or JSON.parse("...")
+          const jpRe = /JSON\.parse\(\s*(['"\`])([\s\S]*?)\1\s*\)/g;
+          let jpm;
+          while ((jpm = jpRe.exec(code)) !== null) {
+            try {
+              const rawStr = jpm[2].replace(/\\'/g, "'").replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+              const parsed = JSON.parse(rawStr);
+              collectTestsFromParsedData(parsed, defaultName, collected);
+            } catch (e) {}
+          }
+
+          // 2b) Check variable / window / object literal assignments
           const assignRe = /(?:(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=|(?:window\.|globalThis\.)?([A-Za-z_$][\w$]*)\s*=)\s*([\[{])/g;
           let am;
           while ((am = assignRe.exec(code)) !== null) {
@@ -3712,11 +3772,10 @@
             const litStart = am.index + am[0].length - 1;
             const lit = extractBalancedLiteral(code, litStart);
             if (!lit || lit.text.length < 25) continue;
-            // Quick filter so we only eval likely question/test structures
-            if (!/(question|q_en|q_hi|options|opts|choices|option_a|Option_A|correct|answer|\bans\b)/i.test(lit.text)) continue;
+            if (!/(question|q_en|q_hi|qText|ques|stem|options|opts|choices|option_a|Option_A|opt1|option1|correct|answer|\bans\b)/i.test(lit.text)) continue;
             try {
               const val = (new Function('"use strict"; return (' + lit.text + ');'))();
-              const labelHint = /test|paper|set|mock|quiz|part|paper_/i.test(varName)
+              const labelHint = /test|paper|set|mock|quiz|part|sheet|exam/i.test(varName)
                 ? varName.replace(/[_-]+/g, ' ').trim()
                 : defaultName;
               collectTestsFromParsedData(val, labelHint, collected);
@@ -3728,19 +3787,19 @@
         if (collected.length === 0 && typeof DOMParser !== 'undefined') {
           try {
             const doc = new DOMParser().parseFromString(htmlText, 'text/html');
-            const sections = doc.querySelectorAll('[data-test], .test-section, .quiz-section, section');
+            const sections = doc.querySelectorAll('[data-test], .test-section, .quiz-section, .paper-section, section');
             const containers = sections.length > 0 ? Array.from(sections) : [doc.body];
             containers.forEach((sec, sIdx) => {
               const heading = sec.getAttribute('data-test') || (sec.querySelector('h1,h2,h3') && sec.querySelector('h1,h2,h3').textContent.trim()) || (containers.length > 1 ? `${defaultName} — Test ${sIdx + 1}` : defaultName);
-              const cards = sec.querySelectorAll('.question-card, .question, .mcq, [data-question]');
+              const cards = sec.querySelectorAll('.question-card, .question, .mcq, .q-card, [data-question]');
               cards.forEach(card => {
-                const qEl = card.querySelector('.q-text, .question-text, p, h4, h3');
-                const optEls = card.querySelectorAll('.option, li, label');
+                const qEl = card.querySelector('.q-text, .question-text, .ques, p, h4, h3');
+                const optEls = card.querySelectorAll('.option, .opt, li, label');
                 if (!qEl || optEls.length < 4) return;
                 const opts = Array.from(optEls).slice(0, 4).map(o => o.textContent.trim());
                 let corr = 0;
                 Array.from(optEls).slice(0, 4).forEach((o, idx) => {
-                  if (o.classList.contains('correct') || o.getAttribute('data-correct') === 'true') corr = idx;
+                  if (o.classList.contains('correct') || o.classList.contains('answer') || o.getAttribute('data-correct') === 'true') corr = idx;
                 });
                 collected.push({ question: qEl.textContent.trim(), options: opts, correct: corr, tag: heading });
               });
@@ -3751,8 +3810,9 @@
         // Deduplicate by (tag + question text)
         const seen = new Set();
         return collected.filter(item => {
-          const k = `${String(item.tag || '').toLowerCase()}||${String(item.q_en || item.question || item.q || item.q_hi || '').trim().toLowerCase()}`;
-          if (!k || seen.has(k)) return false;
+          const qText = String(item.q_en || item.question || item.q || item.qText || item.ques || item.q_hi || item.hi || '').trim().toLowerCase();
+          const k = `${String(item.tag || '').toLowerCase()}||${qText}`;
+          if (!qText || seen.has(k)) return false;
           seen.add(k);
           return true;
         });
@@ -3788,7 +3848,7 @@
         if (stagedCloudRows.length === 0) {
           preview.classList.add('hidden');
           uploadBtn.disabled = true;
-          setAdminUploadStatus('Selected files/ZIP me koi valid CSV/JSON question rows nahi mili.', 'error');
+          const fNames = lastStagedSources.map(s => s.name).slice(0, 4).join(', '); setAdminUploadStatus(`Selected file (${fNames || 'unknown'}) me valid question format nahi mila. Agar HTML file alag format me hai toh use chat me bhej dein.`, 'error');
           return;
         }
         const exams = [...new Set(stagedCloudRows.map(r => r.exam))].join(', ');
