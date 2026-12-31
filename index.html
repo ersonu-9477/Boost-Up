@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PYQ Master — RPSC, Railway, SSC &amp; Other Exams</title>
+  <title>Boost-Up — RPSC, RSSB, Railway &amp; SSC CBT</title>
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1376,7 +1376,7 @@
 
     function matchesSubExam(q, subEx) {
       if (!subEx || subEx === 'All') return true;
-      const hay = `${q.tag || ''} ${q.subject || ''} ${q.exp_hi || ''} ${q.exp_en || ''}`.toLowerCase();
+      const hay = q._hay || `${q.tag || ''} ${q.subject || ''} ${q.exp_hi || ''} ${q.exp_en || ''}`.toLowerCase();
       const s = subEx.toLowerCase();
       if (s === 'rbse mcq') return /rbse|rajasthan\s*adhyayan|राजस्थान\s*अध्ययन|कक्षा\s*[6-9]|कक्षा\s*1[0-2]|\[rbse\s*mcq\]/i.test(hay);
       if (s === 'rrb ntpc') return /ntpc|एनटीपीसी/.test(hay) && !/10\+2|undergraduate|अंडरग्रेजुएट/.test(hay);
@@ -4206,6 +4206,7 @@
         }
         const deletedSet = new Set(cleanIds);
         state.questions = state.questions.filter(q => !deletedSet.has(String(q.id)));
+        saveQuestionsToIDB(state.questions);
         render();
         return deletedTotal;
       }
@@ -4931,6 +4932,45 @@
       return [];
     }
 
+    const BOOSTUP_IDB_NAME = 'boost_up_fast_cache_v1';
+    const BOOSTUP_IDB_STORE = 'kv';
+    function openBoostUpIDB() {
+      return new Promise((resolve, reject) => {
+        if (typeof indexedDB === 'undefined') return reject(new Error('No IDB'));
+        const req = indexedDB.open(BOOSTUP_IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(BOOSTUP_IDB_STORE)) db.createObjectStore(BOOSTUP_IDB_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function saveQuestionsToIDB(list) {
+      try {
+        const db = await openBoostUpIDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(BOOSTUP_IDB_STORE, 'readwrite');
+          tx.objectStore(BOOSTUP_IDB_STORE).put(list, 'questions_v1');
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {}
+    }
+    async function loadQuestionsFromIDB() {
+      try {
+        const db = await openBoostUpIDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(BOOSTUP_IDB_STORE, 'readonly');
+          const req = tx.objectStore(BOOSTUP_IDB_STORE).get('questions_v1');
+          req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
     async function syncFromSupabase(manual = false) {
       const cfg = window.PYQ_CONFIG || {};
       let url = (cfg.SUPABASE_URL || '').trim();
@@ -4957,8 +4997,10 @@
         }
         const data = [];
         const pageSize = 1000;
-        for (let offset = 0; offset < 10000; offset += pageSize) {
-          const endpoint = `${url}/rest/v1/questions?select=*&order=created_at.desc&limit=${pageSize}&offset=${offset}`;
+        const maxRows = 50000;
+        const selectCols = 'id,exam,subject,tag,q_en,q_hi,options_en,options_hi,correct,exp_en,exp_hi';
+        for (let offset = 0; offset < maxRows; offset += pageSize) {
+          const endpoint = `${url}/rest/v1/questions?select=${selectCols}&order=created_at.desc&limit=${pageSize}&offset=${offset}`;
           const res = await fetch(endpoint, { method: 'GET', headers: reqHeaders });
           if (!res.ok) {
             const errText = await res.text();
@@ -4975,31 +5017,44 @@
             const optsHi = parseOptsField(row.options_hi);
             const finalEn = optsEn.length === 4 ? optsEn : optsHi;
             const finalHi = optsHi.length === 4 ? optsHi : optsEn;
+            const examNorm = normalizeExamName(row.exam);
+            const subj = row.subject || 'General';
+            const tagVal = row.tag || 'PYQ';
+            const qEn = row.q_en || row.q_hi || '';
+            const qHi = row.q_hi || row.q_en || '';
+            const expEn = row.exp_en || row.exp_hi || '';
+            const expHi = row.exp_hi || row.exp_en || '';
             return {
               id: String(row.id),
-              exam: normalizeExamName(row.exam),
-              subject: row.subject || 'General',
-              tag: row.tag || 'PYQ',
-              q_en: row.q_en || row.q_hi || '',
-              q_hi: row.q_hi || row.q_en || '',
+              exam: examNorm,
+              subject: subj,
+              tag: tagVal,
+              q_en: qEn,
+              q_hi: qHi,
               options_en: finalEn,
               options_hi: finalHi,
               correct: Number(row.correct || 0),
-              exp_en: row.exp_en || row.exp_hi || '',
-              exp_hi: row.exp_hi || row.exp_en || ''
+              exp_en: expEn,
+              exp_hi: expHi,
+              _hay: `${tagVal} ${subj} ${expHi} ${expEn}`.toLowerCase()
             };
           }).filter((q) => q.options_en.length === 4);
 
           if (mapped.length > 0) {
+            const prevSig = `${state.questions.length}:${state.questions[0]?.id || ''}:${state.questions[state.questions.length - 1]?.id || ''}`;
+            const nextSig = `${mapped.length}:${mapped[0]?.id || ''}:${mapped[mapped.length - 1]?.id || ''}`;
             state.questions = mapped;
-            safeSave(STORAGE_KEYS.QUESTIONS, state.questions);
-            showToast(`Cloud Synced: ${mapped.length} PYQs loaded!`, 'success');
-            render();
+            saveQuestionsToIDB(mapped);
+            try { localStorage.removeItem(STORAGE_KEYS.QUESTIONS); } catch (e) {}
+            if (manual || prevSig !== nextSig) {
+              if (manual) showToast(`Cloud Synced: ${mapped.length} PYQs loaded!`, 'success');
+              render();
+            }
           } else if (manual) {
             showToast('Rows found but options format invalid', 'error');
           }
-        } else if (manual) {
-          showToast('Supabase returned 0 rows (check RLS policy)', 'error');
+        } else {
+          if (manual) showToast('Supabase returned 0 rows (check RLS policy)', 'error');
         }
       } catch (err) {
         console.warn('Cloud sync error:', err);
@@ -5964,6 +6019,10 @@
       initPhoneView();
       initThemeAndNav();
       initProPaymentUI();
+      const cachedQs = await loadQuestionsFromIDB();
+      if (cachedQs && cachedQs.length > 0) {
+        state.questions = cachedQs;
+      }
       render();
       const loggedIn = await refreshSessionIfNeeded();
       if (loggedIn) {
