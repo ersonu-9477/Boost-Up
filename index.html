@@ -1223,11 +1223,11 @@
       }, 1000);
     }
 
-    function startAbhyasMode(onlyRevision = false) {
+    function startAbhyasMode(onlyRevision = false, customList = null) {
       stopMockTimer();
-      const base = getFilteredQuestions();
+      const base = customList || getFilteredQuestions();
       const pool = onlyRevision ? base.filter(q => state.abhyasStatus[q.id] === 'revision') : base;
-      const list = prepareQuestionOrder(pool);
+      const list = customList ? prepareQuestionOrder([...customList]) : prepareQuestionOrder(pool);
       if (list.length === 0) {
         showToast(onlyRevision ? 'No questions marked for revision yet.' : 'No questions match this filter.', 'info');
         return;
@@ -1426,6 +1426,12 @@
     // ==================== VIEWS ====================
 
     function renderHome() {
+      const examCounts = {
+        RPSC: state.questions.filter(q => q.exam === 'RPSC').length,
+        Railway: state.questions.filter(q => q.exam === 'Railway').length,
+        SSC: state.questions.filter(q => q.exam === 'SSC').length,
+        Other: state.questions.filter(q => q.exam === 'Other').length
+      };
       const exams = [
         { id: 'All', label: 'All Exams', sub: 'Combined PYQs', icon: 'layers' },
         { id: 'RPSC', label: 'RPSC', sub: 'RAS, EO/RO, 2nd Gr.', icon: 'landmark' },
@@ -2549,31 +2555,31 @@
           const action = btn.getAttribute('data-paper-action');
           const tag = btn.getAttribute('data-paper-tag');
           let paperQs = getFilteredQuestions().filter(q => (q.tag || 'General PYQ').trim() === tag);
-          if (state.shuffleQuestions) paperQs = shuffleArray(paperQs);
+          paperQs = prepareQuestionOrder(paperQs);
           if (paperQs.length === 0) return;
-          if (action === 'practice') startPractice(paperQs);
-          else if (action === 'abhyas') startAbhyas(paperQs);
-          else if (action === 'mock') openInstructions(paperQs, tag);
+          if (action === 'practice') startPracticeMode(paperQs);
+          else if (action === 'abhyas') startAbhyasMode(false, paperQs);
+          else if (action === 'mock') openMockInstructions(paperQs, tag);
         });
       });
       document.querySelectorAll('[data-hub-action]').forEach(btn => {
         btn.addEventListener('click', () => {
           const act = btn.getAttribute('data-hub-action');
           let qs = getFilteredQuestions();
-          if (state.shuffleQuestions) qs = shuffleArray(qs);
+          qs = prepareQuestionOrder(qs);
           if (act === 'papers') {
             const sec = document.getElementById('paper-series-section');
             if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
           } else if (act === 'abhyas') {
-            if (qs.length > 0) startAbhyas(qs);
+            if (qs.length > 0) startAbhyasMode(false, qs);
             else showToast('No matching questions found', 'error');
           } else if (act === 'practice') {
-            if (qs.length > 0) startPractice(qs);
+            if (qs.length > 0) startPracticeMode(qs);
             else showToast('No matching questions found', 'error');
           } else if (act === 'mock') {
             if (qs.length > 0) {
               const title = `${state.selectedExam === 'All' ? 'Combined' : state.selectedExam} CBT Mock (${qs.length} Qs)`;
-              openInstructions(qs, title);
+              openMockInstructions(qs, title);
             } else showToast('No matching questions found', 'error');
           }
         });
@@ -3885,15 +3891,15 @@
             render();
           } else if (target === 'abhyas') {
             let qs = getFilteredQuestions();
-            if (state.shuffleQuestions) qs = shuffleArray(qs);
-            if (qs.length > 0) startAbhyas(qs);
+            qs = prepareQuestionOrder(qs);
+            if (qs.length > 0) startAbhyasMode(false, qs);
             else showToast('No matching questions found', 'error');
           } else if (target === 'mock') {
             let qs = getFilteredQuestions();
-            if (state.shuffleQuestions) qs = shuffleArray(qs);
+            qs = prepareQuestionOrder(qs);
             if (qs.length > 0) {
               const title = `${state.selectedExam === 'All' ? 'Combined' : state.selectedExam} CBT Mock (${qs.length} Qs)`;
-              openInstructions(qs, title);
+              openMockInstructions(qs, title);
             } else {
               showToast('No matching questions found', 'error');
             }
