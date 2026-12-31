@@ -629,6 +629,7 @@
         <button id="tab-csv-btn" type="button" class="px-3 py-2 text-xs font-semibold border-b-2 border-teal-600 text-teal-700 whitespace-nowrap">1-Tap CSV / HTML / ZIP</button>
         <button id="tab-form-btn" type="button" class="px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">Single Question</button>
         <button id="tab-json-btn" type="button" class="px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">Paste JSON / Export</button>
+        <button id="tab-manage-btn" type="button" class="px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-rose-600 hover:text-rose-700 whitespace-nowrap">Manage / Delete</button>
         <button id="tab-pro-btn" type="button" class="px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">Pro Users (Unlock)</button>
       </div>
 
@@ -777,6 +778,30 @@
             <button id="load-sample-into-box-btn" type="button" class="px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">Insert Sample Template</button>
             <button id="import-json-submit-btn" type="button" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-sm">Import Questions</button>
           </div>
+        </div>
+
+        <!-- Admin Manage / Delete Uploaded Tests Panel -->
+        <div id="manage-files-panel" class="hidden space-y-3">
+          <div class="rounded-xl border border-rose-200 bg-rose-50/70 p-3 text-xs text-rose-900">
+            <strong>Sirf Admin Delete Tool:</strong> Yahan se aap kisi bhi galat upload ki gayi test file ya pure folder ko 1 tap me Supabase Cloud se hata sakte hain.
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select id="admin-manage-exam-filter" class="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-rose-500 focus:outline-none">
+              <option value="ALL">All Folders (Sabhi Tests)</option>
+              <option value="RPSC">RPSC</option>
+              <option value="RSSB">RSSB (RBSE MCQ, CET, Patwar...)</option>
+              <option value="Railway">Railway (RRB)</option>
+              <option value="SSC">SSC</option>
+              <option value="Subject-Wise">Subject-Wise Folder</option>
+            </select>
+            <input id="admin-manage-search" type="text" placeholder="Test ya chapter ka naam search karein..." class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none" />
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="admin-manage-summary" class="text-xs font-bold text-slate-600">0 tests</span>
+            <button id="admin-manage-delete-all-btn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold shadow-xs">Delete All Shown</button>
+          </div>
+          <div id="admin-manage-status" class="hidden rounded-xl px-3 py-2 text-xs font-medium"></div>
+          <div id="admin-manage-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
         </div>
 
         <!-- Admin Pro Users Unlock Panel -->
@@ -2912,7 +2937,10 @@
             <div>
               <div class="flex items-center justify-between gap-2 mb-1">
                 <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">${escapeHtml(se === 'All' ? p.exam : se)}</span>
-                <span class="text-[11px] font-semibold text-slate-500">${p.count} Qs • ${autoMins} Min</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-semibold text-slate-500">${p.count} Qs • ${autoMins} Min</span>
+                  ${isCurrentUserAdmin() ? `<button type="button" title="Delete this test (Admin only)" data-admin-delete-scope="subexam" data-admin-delete-exam="${escapeHtml(ex)}" data-admin-delete-sub="${escapeHtml(se)}" data-admin-delete-tag="${escapeHtml(p.tag)}" class="p-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                </div>
               </div>
               <div class="text-sm font-bold text-slate-900 leading-snug">${escapeHtml(p.tag)}</div>
             </div>
@@ -3033,7 +3061,10 @@
             <div>
               <div class="flex items-center justify-between gap-2 mb-1">
                 <span class="px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-[10px] font-bold">Topic CBT</span>
-                <span class="text-[11px] font-semibold text-slate-500">${tp.count} Qs • ${mins} Min</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-semibold text-slate-500">${tp.count} Qs • ${mins} Min</span>
+                  ${isCurrentUserAdmin() ? `<button type="button" title="Delete this topic (Admin only)" data-admin-delete-scope="subject" data-admin-delete-exam="Subject-Wise" data-admin-delete-subject="${escapeHtml(subName)}" data-admin-delete-tag="${escapeHtml(tp.tag)}" class="p-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                </div>
               </div>
               <div class="text-sm font-bold text-slate-900 leading-snug">${escapeHtml(tp.tag)}</div>
             </div>
@@ -3096,7 +3127,10 @@
                   <div>
                     <div class="flex items-center justify-between gap-2 mb-1">
                       <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">${escapeHtml(p.exam)}</span>
-                      <span class="text-[11px] font-semibold text-slate-500">${p.count} Qs • ${autoMins} Min</span>
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-[11px] font-semibold text-slate-500">${p.count} Qs • ${autoMins} Min</span>
+                        ${isCurrentUserAdmin() ? `<button type="button" title="Delete this paper (Admin only)" data-admin-delete-scope="all" data-admin-delete-exam="${escapeHtml(p.exam)}" data-admin-delete-tag="${escapeHtml(p.tag)}" class="p-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                      </div>
                     </div>
                     <div class="text-sm font-bold text-slate-900 leading-snug">${escapeHtml(p.tag)}</div>
                   </div>
@@ -3365,6 +3399,34 @@
           if (!qs.length) return;
           state.lastFolderView = 'subject_topics';
           openMockInstructions(qs, `${subName} Full Subject CBT`);
+        });
+      });
+
+      document.querySelectorAll('[data-admin-delete-scope]').forEach(btn => {
+        btn.addEventListener('click', async (ev) => {
+          ev.stopPropagation();
+          if (!isCurrentUserAdmin()) return;
+          const scope = btn.getAttribute('data-admin-delete-scope');
+          const ex = btn.getAttribute('data-admin-delete-exam') || '';
+          const se = btn.getAttribute('data-admin-delete-sub') || 'All';
+          const subName = btn.getAttribute('data-admin-delete-subject') || '';
+          const tag = btn.getAttribute('data-admin-delete-tag') || '';
+          let matched = [];
+          if (scope === 'subject') {
+            matched = state.questions.filter(q => normalizeExamName(q.exam) === 'Subject-Wise' && (String(q.subject || 'General').trim() || 'General') === subName && (q.tag || 'General Topic').trim() === tag);
+          } else if (scope === 'subexam') {
+            matched = state.questions.filter(q => normalizeExamName(q.exam) === ex && matchesSubExam(q, se) && (q.tag || 'General PYQ').trim() === tag);
+          } else {
+            matched = state.questions.filter(q => (q.tag || 'General PYQ').trim() === tag);
+          }
+          if (!matched.length) return;
+          const ok = window.confirm(`Kya aap "${tag}" (${matched.length} questions) ko Supabase Cloud se hamesha ke liye delete karna chahte hain?`);
+          if (!ok) return;
+          if (typeof window.__deleteBoostUpQuestions === 'function') {
+            btn.disabled = true;
+            btn.classList.add('opacity-40');
+            await window.__deleteBoostUpQuestions(matched.map(q => q.id), tag);
+          }
         });
       });
 
@@ -3810,6 +3872,8 @@
       const tabCsvBtn = document.getElementById('tab-csv-btn');
       const tabFormBtn = document.getElementById('tab-form-btn');
       const tabJsonBtn = document.getElementById('tab-json-btn');
+      const tabManageBtn = document.getElementById('tab-manage-btn');
+      const manageFilesPanel = document.getElementById('manage-files-panel');
       const tabProBtn = document.getElementById('tab-pro-btn');
       const proAdminPanel = document.getElementById('pro-admin-panel');
       let stagedCloudRows = [];
@@ -3819,6 +3883,7 @@
           { key: 'csv', btn: tabCsvBtn, panel: csvPanel },
           { key: 'form', btn: tabFormBtn, panel: formEl },
           { key: 'json', btn: tabJsonBtn, panel: jsonPanel },
+          { key: 'manage', btn: tabManageBtn, panel: manageFilesPanel },
           { key: 'pro', btn: tabProBtn, panel: proAdminPanel }
         ];
         tabs.forEach(t => {
@@ -3863,6 +3928,7 @@
 
       tabCsvBtn.addEventListener('click', () => setImportTab('csv'));
       tabFormBtn.addEventListener('click', () => setImportTab('form'));
+      if (tabManageBtn) tabManageBtn.addEventListener('click', () => { setImportTab('manage'); renderAdminManageList(); });
       tabJsonBtn.addEventListener('click', () => setImportTab('json'));
       if (tabProBtn) tabProBtn.addEventListener('click', () => { setImportTab('pro'); loadAdminProList(); });
 
@@ -4101,6 +4167,180 @@
         }
         return uploaded;
       }
+
+      async function deleteQuestionsFromSupabase(ids, onProgress) {
+        if (!isCurrentUserAdmin()) {
+          throw new Error('Sirf Admin hi questions delete kar sakta hai.');
+        }
+        const { url, key } = getSupabaseConfig();
+        const token = currentAuthSession && currentAuthSession.access_token;
+        if (!url || !key || !token) {
+          throw new Error('Please login with your Admin account first.');
+        }
+        const cleanIds = [...new Set((ids || []).map(x => String(x || '').trim()).filter(Boolean))];
+        if (cleanIds.length === 0) return 0;
+
+        const batchSize = 80;
+        let deletedTotal = 0;
+        for (let i = 0; i < cleanIds.length; i += batchSize) {
+          const batch = cleanIds.slice(i, i + batchSize);
+          const inList = batch.map(id => encodeURIComponent(id)).join(',');
+          const res = await fetch(`${url}/rest/v1/questions?id=in.(${inList})`, {
+            method: 'DELETE',
+            headers: {
+              'apikey': key,
+              'Authorization': 'Bearer ' + token,
+              'Prefer': 'return=representation'
+            }
+          });
+          if (!res.ok) {
+            const errText = await res.text();
+            throw new Error(`HTTP ${res.status}: ${errText.slice(0, 120)}`);
+          }
+          const deletedRows = await res.json().catch(() => []);
+          deletedTotal += Array.isArray(deletedRows) ? deletedRows.length : 0;
+          if (onProgress) onProgress(Math.min(i + batch.length, cleanIds.length), cleanIds.length);
+        }
+        if (deletedTotal === 0) {
+          throw new Error('Supabase ne delete block kiya (RLS Delete Policy missing). SQL Editor me Admin Delete Policy 1 baar run karein.');
+        }
+        const deletedSet = new Set(cleanIds);
+        state.questions = state.questions.filter(q => !deletedSet.has(String(q.id)));
+        render();
+        return deletedTotal;
+      }
+
+      window.__deleteBoostUpQuestions = async (ids, label = 'Test') => {
+        try {
+          showToast(`Deleting "${label}"...`, 'info');
+          const deleted = await deleteQuestionsFromSupabase(ids);
+          showToast(`Deleted "${label}" (${deleted} Qs removed)!`, 'success');
+          renderAdminManageList();
+          await syncFromSupabase();
+        } catch (err) {
+          showToast('Delete Error: ' + err.message, 'error');
+        }
+      };
+
+      function setAdminManageStatus(msg, type = 'info') {
+        const el = document.getElementById('admin-manage-status');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = 'rounded-xl px-3 py-2 text-xs font-medium ' + (
+          type === 'success' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' :
+          type === 'error' ? 'bg-rose-50 text-rose-700 border border-rose-200' :
+          'bg-sky-50 text-sky-800 border border-sky-200'
+        );
+        el.classList.remove('hidden');
+      }
+
+      function getFilteredManageGroups() {
+        const exFilter = (document.getElementById('admin-manage-exam-filter')?.value || 'ALL').trim();
+        const qTerm = (document.getElementById('admin-manage-search')?.value || '').trim().toLowerCase();
+        const groups = {};
+        state.questions.forEach(q => {
+          const ex = normalizeExamName(q.exam);
+          if (exFilter !== 'ALL' && ex !== exFilter) return;
+          const tag = String(q.tag || 'General PYQ').trim() || 'General PYQ';
+          const sub = String(q.subject || 'General').trim() || 'General';
+          if (qTerm && !`${ex} ${tag} ${sub}`.toLowerCase().includes(qTerm)) return;
+          const key = `${ex}||${tag}`;
+          if (!groups[key]) groups[key] = { key, exam: ex, tag, subject: sub, ids: [] };
+          groups[key].ids.push(String(q.id));
+        });
+        return Object.values(groups).sort((a, b) => b.ids.length - a.ids.length || a.tag.localeCompare(b.tag));
+      }
+
+      function renderAdminManageList() {
+        const listEl = document.getElementById('admin-manage-list');
+        const summaryEl = document.getElementById('admin-manage-summary');
+        const delAllBtn = document.getElementById('admin-manage-delete-all-btn');
+        if (!listEl) return;
+        const groups = getFilteredManageGroups();
+        const totalQs = groups.reduce((acc, g) => acc + g.ids.length, 0);
+        if (summaryEl) summaryEl.textContent = `${groups.length} test file(s) • ${totalQs} questions`;
+        if (delAllBtn) {
+          if (groups.length > 0) {
+            delAllBtn.classList.remove('hidden');
+            delAllBtn.textContent = `Delete All Shown (${totalQs} Qs)`;
+          } else {
+            delAllBtn.classList.add('hidden');
+          }
+        }
+        if (groups.length === 0) {
+          listEl.innerHTML = `<div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5 text-center text-xs text-slate-500">Koi test file nahi mili.</div>`;
+          return;
+        }
+        listEl.innerHTML = groups.map((g, idx) => `
+          <div class="rounded-xl border border-slate-200 bg-white p-3 flex items-center justify-between gap-2.5">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 mb-0.5">
+                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">${escapeHtml(g.exam)}</span>
+                <span class="text-[11px] font-semibold text-teal-700">${g.ids.length} Qs</span>
+              </div>
+              <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(g.tag)}</div>
+            </div>
+            <button type="button" data-manage-del-idx="${idx}" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[11px] font-bold shrink-0 transition">Delete</button>
+          </div>
+        `).join('');
+
+        listEl.querySelectorAll('[data-manage-del-idx]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const idx = Number(btn.getAttribute('data-manage-del-idx'));
+            const g = groups[idx];
+            if (!g) return;
+            const ok = window.confirm(`Kya aap "${g.tag}" (${g.ids.length} Qs — ${g.exam}) ko hamesha ke liye delete karna chahte hain?`);
+            if (!ok) return;
+            btn.disabled = true;
+            btn.textContent = 'Deleting...';
+            try {
+              setAdminManageStatus(`Deleting "${g.tag}" (${g.ids.length} Qs)...`, 'info');
+              const deleted = await deleteQuestionsFromSupabase(g.ids, (done, tot) => {
+                setAdminManageStatus(`Deleting ${done} / ${tot} questions...`, 'info');
+              });
+              setAdminManageStatus(`Deleted "${g.tag}" (${deleted} questions removed).`, 'success');
+              showToast(`Deleted "${g.tag}" (${deleted} Qs)`, 'success');
+              renderAdminManageList();
+              await syncFromSupabase();
+            } catch (err) {
+              setAdminManageStatus('Delete Failed: ' + err.message, 'error');
+              btn.disabled = false;
+              btn.textContent = 'Delete';
+            }
+          });
+        });
+      }
+
+      const manageExamFilterEl = document.getElementById('admin-manage-exam-filter');
+      const manageSearchEl = document.getElementById('admin-manage-search');
+      const manageDelAllBtn = document.getElementById('admin-manage-delete-all-btn');
+      if (manageExamFilterEl) manageExamFilterEl.addEventListener('change', renderAdminManageList);
+      if (manageSearchEl) manageSearchEl.addEventListener('input', renderAdminManageList);
+      if (manageDelAllBtn) {
+        manageDelAllBtn.addEventListener('click', async () => {
+          const groups = getFilteredManageGroups();
+          const allIds = groups.flatMap(g => g.ids);
+          if (!allIds.length) return;
+          const ok = window.confirm(`DHYAN DEIN: Kya aap dikh rahi sabhi ${groups.length} test files (${allIds.length} questions) ko hamesha ke liye delete karna chahte hain?`);
+          if (!ok) return;
+          manageDelAllBtn.disabled = true;
+          try {
+            setAdminManageStatus(`Deleting 0 / ${allIds.length} questions...`, 'info');
+            const deleted = await deleteQuestionsFromSupabase(allIds, (done, tot) => {
+              setAdminManageStatus(`Deleting ${done} / ${tot} questions...`, 'info');
+            });
+            setAdminManageStatus(`Success! ${deleted} questions delete ho gaye.`, 'success');
+            showToast(`Deleted ${deleted} questions!`, 'success');
+            renderAdminManageList();
+            await syncFromSupabase();
+          } catch (err) {
+            setAdminManageStatus('Delete Failed: ' + err.message, 'error');
+          } finally {
+            manageDelAllBtn.disabled = false;
+          }
+        });
+      }
+
 
       async function extractCsvJsonFromZipBuffer(arrayBuffer) {
         if (typeof window !== 'undefined' && window.JSZip) {
