@@ -210,13 +210,13 @@
             <div class="w-11 h-11 rounded-full bg-teal-100 text-teal-700 mx-auto flex items-center justify-center mb-2.5">
               <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
             </div>
-            <p class="text-sm font-bold text-slate-800">Select Supabase CSV or JSON File</p>
-            <p class="text-xs text-slate-500 mt-1">PDF se bani CSV file choose karein aur 1 tap me saare questions cloud par upload karein.</p>
+            <p class="text-sm font-bold text-slate-800">Select 1 or Multiple CSV / JSON Files</p>
+            <p class="text-xs text-slate-500 mt-1">Ek ya ek saath kai CSV/JSON files select karein aur 1 tap me sabhi questions cloud par upload karein.</p>
             <label for="admin-file-input" class="mt-3.5 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold cursor-pointer shadow-sm transition">
               <i data-lucide="folder-open" class="w-4 h-4"></i>
-              <span>Choose CSV / JSON File</span>
+              <span>Choose CSV / JSON Files</span>
             </label>
-            <input id="admin-file-input" type="file" accept=".csv,.json,text/csv,application/json" class="hidden" />
+            <input id="admin-file-input" type="file" multiple accept=".csv,.json,text/csv,application/json" class="hidden" />
           </div>
 
           <div id="admin-file-preview" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
@@ -723,8 +723,14 @@
     }
 
     function getQOptions(q) {
-      if (state.lang === 'hi' && Array.isArray(q.options_hi) && q.options_hi.length === 4) return q.options_hi;
-      return q.options_en || q.options_hi || ['', '', '', ''];
+      const base = (state.lang === 'hi' && Array.isArray(q.options_hi) && q.options_hi.length >= 4)
+        ? q.options_hi
+        : (Array.isArray(q.options_en) && q.options_en.length >= 4 ? q.options_en : (q.options_hi || ['', '', '', '']));
+      const four = base.slice(0, 4);
+      const optE = base.length >= 5 && String(base[4] || '').trim()
+        ? String(base[4]).trim()
+        : (state.lang === 'hi' ? 'अनुत्तरित प्रश्न (Question Not Attempted)' : 'Question Not Attempted (अनुत्तरित प्रश्न)');
+      return [...four, optE];
     }
 
     function getQExp(q) {
@@ -983,7 +989,7 @@
         if (!subjectMap[q.subject]) subjectMap[q.subject] = { total: 0, attempted: 0, correct: 0, wrong: 0 };
         subjectMap[q.subject].total += 1;
         const ans = answers[q.id];
-        if (ans === undefined) {
+        if (ans === undefined || ans === 4) {
           skipped += 1;
         } else if (ans === q.correct) {
           correct += 1;
@@ -1339,7 +1345,7 @@
       const a = state.abhyas;
       const q = a.list[a.index];
       const opts = getQOptions(q);
-      const labels = ['A', 'B', 'C', 'D'];
+      const labels = ['A', 'B', 'C', 'D', 'E'];
       const isBookmarked = state.bookmarks.includes(q.id);
       const isFlagged = state.flagged.includes(q.id);
       const currentStatus = state.abhyasStatus[q.id] || '';
@@ -1465,9 +1471,9 @@
       const isBookmarked = state.bookmarks.includes(q.id);
       const isFlagged = state.flagged.includes(q.id);
       const opts = getQOptions(q);
-      const labels = ['A', 'B', 'C', 'D'];
+      const labels = ['A', 'B', 'C', 'D', 'E'];
 
-      const solvedCount = Object.keys(answers).length;
+      const solvedCount = Object.values(answers).filter(a => a !== 4).length;
       let correctCount = 0;
       list.forEach(item => {
         if (answers[item.id] === item.correct) correctCount += 1;
@@ -1484,6 +1490,10 @@
             cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500';
             badgeCls = 'bg-emerald-600 text-white';
             statusIcon = '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>';
+          } else if (i === selected && i === 4) {
+            cls = 'border-indigo-400 bg-indigo-50 text-indigo-950 ring-1 ring-indigo-400';
+            badgeCls = 'bg-indigo-600 text-white';
+            statusIcon = '<i data-lucide="minus-circle" class="w-4 h-4 text-indigo-600 shrink-0"></i>';
           } else if (i === selected && i !== q.correct) {
             cls = 'border-rose-500 bg-rose-50 text-rose-950 ring-1 ring-rose-500';
             badgeCls = 'bg-rose-600 text-white';
@@ -1512,7 +1522,9 @@
               const a = answers[item.id];
               let btnCls = 'bg-slate-100 text-slate-700 border-slate-200';
               if (a !== undefined) {
-                btnCls = a === item.correct ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-600 text-white border-rose-600';
+                btnCls = a === 4
+                  ? 'bg-indigo-100 text-indigo-800 border-indigo-300'
+                  : (a === item.correct ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-600 text-white border-rose-600');
               }
               if (idx === index) btnCls += ' ring-2 ring-offset-1 ring-slate-900';
               return `<button type="button" data-practice-jump="${idx}" class="w-9 h-9 rounded-lg border text-xs font-bold ${btnCls}">${idx + 1}</button>`;
@@ -1603,7 +1615,7 @@
       const isBookmarked = state.bookmarks.includes(q.id);
       const isFlagged = state.flagged.includes(q.id);
       const opts = getQOptions(q);
-      const labels = ['A', 'B', 'C', 'D'];
+      const labels = ['A', 'B', 'C', 'D', 'E'];
       const sections = ['All', ...Array.from(new Set(m.list.map(item => item.subject)))];
 
       let answeredCount = 0;
@@ -1804,14 +1816,14 @@
     function renderResult() {
       const s = state.result.summary;
       const filter = state.result.filter;
-      const labels = ['A', 'B', 'C', 'D'];
+      const labels = ['A', 'B', 'C', 'D', 'E'];
       const wrongOrSkippedCount = s.wrong + s.skipped;
 
       const filteredReview = s.list.filter(q => {
         const ans = s.answers[q.id];
         if (filter === 'correct') return ans === q.correct;
-        if (filter === 'wrong') return ans !== undefined && ans !== q.correct;
-        if (filter === 'skipped') return ans === undefined;
+        if (filter === 'wrong') return ans !== undefined && ans !== 4 && ans !== q.correct;
+        if (filter === 'skipped') return ans === undefined || ans === 4;
         return true;
       });
 
@@ -1836,12 +1848,14 @@
             const origIdx = s.list.findIndex(item => item.id === q.id);
             const ans = s.answers[q.id];
             const spent = s.questionTime[q.id] || 0;
-            const status = ans === undefined ? 'skipped' : (ans === q.correct ? 'correct' : 'wrong');
+            const status = (ans === undefined || ans === 4) ? 'skipped' : (ans === q.correct ? 'correct' : 'wrong');
             const badge = status === 'correct'
               ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Correct</span>'
               : status === 'wrong'
                 ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-bold">Wrong</span>'
-                : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">Skipped</span>';
+                : (ans === 4
+                  ? '<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-bold">Not Attempted (E)</span>'
+                  : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">Skipped</span>');
             const opts = getQOptions(q);
 
             return `
@@ -1863,6 +1877,7 @@
                   ${opts.map((optText, i) => {
                     let cls = 'border-slate-200 bg-slate-50 text-slate-600';
                     if (i === q.correct) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+                    else if (i === ans && i === 4) cls = 'border-indigo-400 bg-indigo-50 text-indigo-900 font-semibold';
                     else if (i === ans && i !== q.correct) cls = 'border-rose-500 bg-rose-50 text-rose-900 font-semibold';
                     return `<div class="p-2.5 rounded-lg border ${cls} ${state.lang === 'hi' ? 'hindi-text' : ''}"><strong>${labels[i]}.</strong> ${escapeHtml(optText)}</div>`;
                   }).join('')}
@@ -1961,7 +1976,7 @@
 
     function renderBookmarks() {
       const savedList = state.questions.filter(q => state.bookmarks.includes(q.id));
-      const labels = ['A', 'B', 'C', 'D'];
+      const labels = ['A', 'B', 'C', 'D', 'E'];
 
       return `
         <div class="max-w-4xl mx-auto space-y-5">
@@ -2551,8 +2566,8 @@
         const validExams = ['RPSC', 'Railway', 'SSC', 'Other'];
         const optsEn = parseOptsField(item.options_en);
         const optsHi = parseOptsField(item.options_hi);
-        const finalEn = optsEn.length === 4 ? optsEn : optsHi;
-        const finalHi = optsHi.length === 4 ? optsHi : optsEn;
+        const finalEn = optsEn.length >= 4 ? optsEn.slice(0, 4) : optsHi.slice(0, 4);
+        const finalHi = optsHi.length >= 4 ? optsHi.slice(0, 4) : optsEn.slice(0, 4);
         if (finalEn.length !== 4) return null;
         const qEn = String(item.q_en || item.q_hi || '').trim();
         const qHi = String(item.q_hi || item.q_en || '').trim();
@@ -2604,7 +2619,7 @@
       }
 
       document.getElementById('admin-file-input').addEventListener('change', async (e) => {
-        const file = e.target.files && e.target.files[0];
+        const files = e.target.files ? Array.from(e.target.files) : [];
         const preview = document.getElementById('admin-file-preview');
         const uploadBtn = document.getElementById('admin-upload-submit-btn');
         const statusEl = document.getElementById('admin-upload-status');
@@ -2612,30 +2627,34 @@
         stagedCloudRows = [];
         uploadBtn.disabled = true;
 
-        if (!file) {
+        if (files.length === 0) {
           preview.classList.add('hidden');
           return;
         }
         try {
-          const text = await file.text();
-          let rawItems = [];
-          if (file.name.toLowerCase().endsWith('.json')) {
-            const parsed = JSON.parse(text);
-            rawItems = Array.isArray(parsed) ? parsed : [];
-          } else {
-            rawItems = parseCsvText(text);
+          const fileSummaries = [];
+          for (const file of files) {
+            const text = await file.text();
+            let rawItems = [];
+            if (file.name.toLowerCase().endsWith('.json')) {
+              const parsed = JSON.parse(text);
+              rawItems = Array.isArray(parsed) ? parsed : [];
+            } else {
+              rawItems = parseCsvText(text);
+            }
+            const validRows = rawItems.map(normalizeRowForSupabase).filter(Boolean);
+            stagedCloudRows.push(...validRows);
+            fileSummaries.push(`${file.name} (${validRows.length})`);
           }
-          stagedCloudRows = rawItems.map(normalizeRowForSupabase).filter(Boolean);
           if (stagedCloudRows.length === 0) {
             preview.classList.add('hidden');
-            setAdminUploadStatus('File me koi valid question rows nahi mili. Check karein ki options_en / options_hi me 4 options hon.', 'error');
+            setAdminUploadStatus('Selected files me koi valid question rows nahi mili. Check karein ki options_en / options_hi sahi hon.', 'error');
             return;
           }
           const exams = [...new Set(stagedCloudRows.map(r => r.exam))].join(', ');
-          const sampleTag = stagedCloudRows[0].tag || 'PYQ';
-          document.getElementById('admin-file-name').textContent = file.name;
+          document.getElementById('admin-file-name').textContent = files.length === 1 ? files[0].name : `${files.length} files selected`;
           document.getElementById('admin-file-count').textContent = `${stagedCloudRows.length} Qs`;
-          document.getElementById('admin-file-meta').textContent = `Exam: ${exams} • Tag: ${sampleTag}`;
+          document.getElementById('admin-file-meta').textContent = `Exam: ${exams} • ${fileSummaries.join(' | ')}`;
           preview.classList.remove('hidden');
           uploadBtn.disabled = false;
         } catch (err) {
@@ -2791,7 +2810,6 @@
 
       try {
         if (manual) showToast('Syncing from Supabase...', 'info');
-        const endpoint = `${url}/rest/v1/questions?select=*&order=created_at.desc&limit=1000`;
         const reqHeaders = {
           'apikey': key,
           'Accept': 'application/json'
@@ -2801,15 +2819,20 @@
         } else if (key.startsWith('eyJ')) {
           reqHeaders['Authorization'] = 'Bearer ' + key;
         }
-        const res = await fetch(endpoint, {
-          method: 'GET',
-          headers: reqHeaders
-        });
-        if (!res.ok) {
-          const errText = await res.text();
-          throw new Error(`HTTP ${res.status}: ${errText.slice(0, 80)}`);
+        const data = [];
+        const pageSize = 1000;
+        for (let offset = 0; offset < 10000; offset += pageSize) {
+          const endpoint = `${url}/rest/v1/questions?select=*&order=created_at.desc&limit=${pageSize}&offset=${offset}`;
+          const res = await fetch(endpoint, { method: 'GET', headers: reqHeaders });
+          if (!res.ok) {
+            const errText = await res.text();
+            throw new Error(`HTTP ${res.status}: ${errText.slice(0, 80)}`);
+          }
+          const page = await res.json();
+          if (!Array.isArray(page) || page.length === 0) break;
+          data.push(...page);
+          if (page.length < pageSize) break;
         }
-        const data = await res.json();
         if (Array.isArray(data) && data.length > 0) {
           const mapped = data.map((row) => {
             const optsEn = parseOptsField(row.options_en);
