@@ -336,7 +336,7 @@
           <i data-lucide="book-open-check" class="w-6 h-6 text-white"></i>
         </div>
         <h1 class="text-xl font-extrabold tracking-tight">PYQ Master</h1>
-        <p class="text-xs text-teal-100 mt-0.5">RPSC • Railway • SSC • CET Practice &amp; CBT App</p>
+        <p class="text-xs text-teal-100 mt-0.5">RPSC • RSSB • Railway • SSC Practice &amp; CBT App</p>
       </div>
 
       <!-- Auth Mode Tabs -->
@@ -448,7 +448,7 @@
           </div>
           <div class="leading-tight truncate">
             <div class="font-extrabold text-slate-900 text-base tracking-tight truncate">Boost-Up</div>
-            <div class="text-[10px] font-medium text-slate-500 hidden sm:block">RPSC • Railway • SSC • CET</div>
+            <div class="text-[10px] font-medium text-slate-500 hidden sm:block">RPSC • RSSB • Railway • SSC</div>
           </div>
         </button>
       </div>
@@ -631,11 +631,11 @@
             <div class="mt-3 max-w-xs mx-auto text-left">
               <label for="admin-exam-override" class="block text-[11px] font-bold text-slate-600 mb-1">Exam Category (Batch)</label>
               <select id="admin-exam-override" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-teal-500 focus:outline-none">
-                <option value="AUTO">Auto-Detect (Railway / RPSC / SSC / Other)</option>
-                <option value="RPSC">Force: RPSC</option>
-                <option value="Railway">Force: Railway (RRB)</option>
-                <option value="SSC">Force: SSC</option>
-                <option value="Other">Force: CET &amp; Other Exams</option>
+                <option value="AUTO">Auto-Detect (RPSC / RSSB / Railway / SSC)</option>
+                <option value="RPSC">RPSC (EO/RO, RAS, PSI, 1st &amp; 2nd Grade)</option>
+                <option value="RSSB">RSSB (CET, CET 10+2, VDO, Patwar, REET, LDC...)</option>
+                <option value="Railway">Railway (RRB NTPC, 10+2, ALP, Group D)</option>
+                <option value="SSC">SSC (CGL, CHSL, MTS, GD)</option>
               </select>
             </div>
             <label for="admin-file-input" class="mt-3.5 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold cursor-pointer shadow-sm transition">
@@ -670,7 +670,7 @@
                 <option value="RPSC">RPSC</option>
                 <option value="Railway">Railway (RRB)</option>
                 <option value="SSC">SSC</option>
-                <option value="Other">Other Exams</option>
+                <option value="RSSB">RSSB (CET, VDO, Patwar, REET, LDC...)</option>
               </select>
             </div>
             <div>
@@ -1036,6 +1036,7 @@
       dailySolved: 0,
       // Home filters
       selectedExam: 'All',
+      selectedSubExam: 'All',
       selectedSubject: 'All',
       searchQuery: '',
       shuffleQuestions: false,
@@ -1177,14 +1178,55 @@
       return state.mockDurationMin;
     }
 
+    const SUB_EXAM_MAP = {
+      RPSC: ['EO/RO', 'RAS', 'PSI', '1st Grade', '2nd Grade'],
+      RSSB: ['CET', 'CET 10+2', 'VDO', 'Patwar', 'REET', 'LDC', 'Lab Assistant', 'Forester', 'Forest Guard', 'Constable'],
+      Railway: ['RRB NTPC', 'NTPC 10+2', 'RRB ALP', 'Group D'],
+      SSC: ['CGL', 'CHSL', 'MTS', 'GD']
+    };
+
+    function normalizeExamName(ex) {
+      const s = String(ex || '').trim();
+      if (s === 'Other' || s.toUpperCase() === 'RSSB' || s.toUpperCase() === 'RSMSSB') return 'RSSB';
+      if (s === 'RPSC' || s === 'Railway' || s === 'SSC') return s;
+      return 'RSSB';
+    }
+
+    function matchesSubExam(q, subEx) {
+      if (!subEx || subEx === 'All') return true;
+      const hay = `${q.tag || ''} ${q.subject || ''} ${q.exp_hi || ''} ${q.exp_en || ''}`.toLowerCase();
+      const s = subEx.toLowerCase();
+      if (s === 'rrb ntpc') return /ntpc|एनटीपीसी/.test(hay) && !/10\+2|undergraduate|अंडरग्रेजुएट/.test(hay);
+      if (s === 'ntpc 10+2') return /10\+2|undergraduate|अंडरग्रेजुएट/.test(hay);
+      if (s === 'rrb alp') return /alp|एएलपी/.test(hay);
+      if (s === 'group d') return /group\s*d|ग्रुप\s*डी/.test(hay);
+      if (s === 'cet 10+2') return /10\+2|senior\s*secondary|सीनियर\s*सेकेंडरी/.test(hay);
+      if (s === 'cet') return /cet|सीईटी/.test(hay);
+      if (s === '1st grade') return /1st\s*grade|first\s*grade|स्कूल\s*व्याख्याता/.test(hay);
+      if (s === '2nd grade') return /2nd\s*grade|second\s*grade|वरिष्ठ\s*अध्यापक/.test(hay);
+      if (s === 'eo/ro') return /eo\/ro|eo|ro|अधिशासी/.test(hay);
+      if (s === 'psi') return /psi|sub\s*inspector|एसआई/.test(hay);
+      if (s === 'patwar') return /patwar|पटवार/.test(hay);
+      if (s === 'vdo') return /vdo|ग्राम\s*विकास/.test(hay);
+      if (s === 'reet') return /reet|रीट/.test(hay);
+      if (s === 'ldc') return /ldc|एलडीसी/.test(hay);
+      if (s === 'lab assistant') return /lab\s*assistant|प्रयोगशाला/.test(hay);
+      if (s === 'forester') return /forester|वनपाल/.test(hay);
+      if (s === 'forest guard') return /forest\s*guard|वनरक्षक/.test(hay);
+      if (s === 'constable') return /constable|कांस्टेबल|पुलिस/.test(hay);
+      return hay.includes(s);
+    }
+
     function getFilteredQuestions() {
       const term = state.searchQuery.trim().toLowerCase();
       return state.questions.filter(q => {
-        const examMatch = state.selectedExam === 'All' || q.exam === state.selectedExam;
+        const qExam = normalizeExamName(q.exam);
+        const examMatch = state.selectedExam === 'All' || qExam === state.selectedExam;
+        const subExamMatch = state.selectedExam === 'All' || matchesSubExam(q, state.selectedSubExam);
         const subMatch = state.selectedSubject === 'All' || q.subject === state.selectedSubject;
-        if (!examMatch || !subMatch) return false;
+        if (!examMatch || !subExamMatch || !subMatch) return false;
         if (!term) return true;
-        const hay = `${q.q_en} ${q.q_hi} ${q.subject} ${q.tag} ${q.exam}`.toLowerCase();
+        const hay = `${q.q_en} ${q.q_hi} ${q.subject} ${q.tag} ${qExam}`.toLowerCase();
         return hay.includes(term);
       });
     }
@@ -1492,26 +1534,39 @@
 
     function renderHome() {
       const examCounts = {
-        RPSC: state.questions.filter(q => q.exam === 'RPSC').length,
-        Railway: state.questions.filter(q => q.exam === 'Railway').length,
-        SSC: state.questions.filter(q => q.exam === 'SSC').length,
-        Other: state.questions.filter(q => q.exam === 'Other').length
+        RPSC: state.questions.filter(q => normalizeExamName(q.exam) === 'RPSC').length,
+        RSSB: state.questions.filter(q => normalizeExamName(q.exam) === 'RSSB').length,
+        Railway: state.questions.filter(q => normalizeExamName(q.exam) === 'Railway').length,
+        SSC: state.questions.filter(q => normalizeExamName(q.exam) === 'SSC').length
       };
       const exams = [
         { id: 'All', label: 'All Exams', sub: 'Combined PYQs', icon: 'layers' },
-        { id: 'RPSC', label: 'RPSC', sub: 'RAS, EO/RO, 2nd Gr.', icon: 'landmark' },
-        { id: 'Railway', label: 'Railway (RRB)', sub: 'NTPC, Group D, ALP', icon: 'train-front' },
-        { id: 'SSC', label: 'SSC', sub: 'CGL, CHSL, MTS', icon: 'award' },
-        { id: 'Other', label: 'Other Exams', sub: 'CET, Banking, PCS', icon: 'graduation-cap' }
+        { id: 'RPSC', label: 'RPSC', sub: 'EO/RO, RAS, PSI, 1st & 2nd Gr.', icon: 'landmark' },
+        { id: 'RSSB', label: 'RSSB', sub: 'CET, CET 10+2, VDO, Patwar, REET, LDC...', icon: 'graduation-cap' },
+        { id: 'Railway', label: 'Railway (RRB)', sub: 'RRB NTPC, NTPC 10+2, ALP, Group D', icon: 'train-front' },
+        { id: 'SSC', label: 'SSC', sub: 'CGL, CHSL, MTS, GD', icon: 'award' }
       ];
 
       const filtered = getFilteredQuestions();
       const subjects = getSubjectsForExam(state.selectedExam);
 
+      const subExamsList = state.selectedExam !== 'All' && SUB_EXAM_MAP[state.selectedExam]
+        ? ['All', ...SUB_EXAM_MAP[state.selectedExam]]
+        : [];
+      const subExamPillsHtml = subExamsList.length > 0 ? `
+        <div class="mt-3 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+          <span class="text-[11px] font-bold text-slate-500 uppercase shrink-0">${escapeHtml(state.selectedExam)} Exams:</span>
+          ${subExamsList.map(se => {
+            const active = state.selectedSubExam === se;
+            return `<button type="button" data-subexam-select="${escapeHtml(se)}" class="px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap border transition ${active ? 'bg-pink-600 text-white border-pink-600 shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:border-pink-400'}">${escapeHtml(se === 'All' ? 'All ' + state.selectedExam : se)}</button>`;
+          }).join('')}
+        </div>
+      ` : '';
+
       const examCardsHtml = exams.map(ex => {
         const count = ex.id === 'All'
           ? state.questions.length
-          : state.questions.filter(q => q.exam === ex.id).length;
+          : state.questions.filter(q => normalizeExamName(q.exam) === ex.id).length;
         const active = state.selectedExam === ex.id;
         return `
           <button type="button" data-exam-select="${ex.id}" class="text-left p-3.5 rounded-2xl border transition flex flex-col justify-between gap-2 ${active ? 'bg-teal-600 text-white border-teal-600 shadow-md' : 'bg-white text-slate-800 border-slate-200 hover:border-teal-300 hover:bg-teal-50/40'}">
@@ -1651,36 +1706,36 @@
                 <i data-lucide="clipboard-check" class="w-6 h-6 text-indigo-300/70 shrink-0"></i>
               </button>
 
-              <button type="button" data-hub-exam="RPSC" class="hub-tile tile-crimson text-left p-3.5 min-h-[82px] flex items-center justify-between gap-2 text-white">
+              <button type="button" data-hub-exam="RPSC" class="hub-tile tile-crimson text-left p-3.5 min-h-[86px] flex items-center justify-between gap-2 text-white">
                 <div>
-                  <div class="text-xs sm:text-sm font-extrabold leading-snug">RPSC<br/>Exams</div>
+                  <div class="text-xs sm:text-sm font-extrabold leading-snug">RPSC<br/><span class="text-[10px] font-semibold text-rose-100/90">EO/RO, RAS, PSI, 1st &amp; 2nd Gr.</span></div>
                   <div class="text-[10px] text-rose-200/80 mt-0.5">${examCounts.RPSC} Questions</div>
                 </div>
                 <i data-lucide="landmark" class="w-6 h-6 text-rose-300/70 shrink-0"></i>
               </button>
 
-              <button type="button" data-hub-exam="SSC" class="hub-tile tile-plum text-left p-3.5 min-h-[82px] flex items-center justify-between gap-2 text-white">
+              <button type="button" data-hub-exam="RSSB" class="hub-tile tile-steel text-left p-3.5 min-h-[86px] flex items-center justify-between gap-2 text-white">
                 <div>
-                  <div class="text-xs sm:text-sm font-extrabold leading-snug">SSC<br/>Exams</div>
-                  <div class="text-[10px] text-pink-200/80 mt-0.5">${examCounts.SSC} Questions</div>
+                  <div class="text-xs sm:text-sm font-extrabold leading-snug">RSSB<br/><span class="text-[10px] font-semibold text-sky-100/90">CET, VDO, Patwar, REET, LDC...</span></div>
+                  <div class="text-[10px] text-sky-200/80 mt-0.5">${examCounts.RSSB} Questions</div>
                 </div>
-                <i data-lucide="award" class="w-6 h-6 text-pink-300/70 shrink-0"></i>
+                <i data-lucide="graduation-cap" class="w-6 h-6 text-sky-300/70 shrink-0"></i>
               </button>
 
-              <button type="button" data-hub-exam="Railway" class="hub-tile tile-violet text-left p-3.5 min-h-[82px] flex items-center justify-between gap-2 text-white">
+              <button type="button" data-hub-exam="Railway" class="hub-tile tile-violet text-left p-3.5 min-h-[86px] flex items-center justify-between gap-2 text-white">
                 <div>
-                  <div class="text-xs sm:text-sm font-extrabold leading-snug">Railway<br/>(RRB)</div>
+                  <div class="text-xs sm:text-sm font-extrabold leading-snug">Railway (RRB)<br/><span class="text-[10px] font-semibold text-purple-100/90">NTPC, 10+2, ALP, Group D</span></div>
                   <div class="text-[10px] text-purple-200/80 mt-0.5">${examCounts.Railway} Questions</div>
                 </div>
                 <i data-lucide="train-front" class="w-6 h-6 text-purple-300/70 shrink-0"></i>
               </button>
 
-              <button type="button" data-hub-exam="Other" class="hub-tile tile-steel text-left p-3.5 min-h-[82px] flex items-center justify-between gap-2 text-white">
+              <button type="button" data-hub-exam="SSC" class="hub-tile tile-plum text-left p-3.5 min-h-[86px] flex items-center justify-between gap-2 text-white">
                 <div>
-                  <div class="text-xs sm:text-sm font-extrabold leading-snug">CET &amp; Other<br/>Exams</div>
-                  <div class="text-[10px] text-sky-200/80 mt-0.5">${examCounts.Other} Questions</div>
+                  <div class="text-xs sm:text-sm font-extrabold leading-snug">SSC Exams<br/><span class="text-[10px] font-semibold text-pink-100/90">CGL, CHSL, MTS, GD</span></div>
+                  <div class="text-[10px] text-pink-200/80 mt-0.5">${examCounts.SSC} Questions</div>
                 </div>
-                <i data-lucide="graduation-cap" class="w-6 h-6 text-sky-300/70 shrink-0"></i>
+                <i data-lucide="award" class="w-6 h-6 text-pink-300/70 shrink-0"></i>
               </button>
             </div>
           </section>
@@ -1694,6 +1749,7 @@
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               ${examCardsHtml}
             </div>
+            ${subExamPillsHtml}
           </section>
 
           <!-- Subject Filter + Search + Shuffle -->
@@ -2672,6 +2728,7 @@
       document.querySelectorAll('[data-hub-exam]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.selectedExam = btn.getAttribute('data-hub-exam');
+          state.selectedSubExam = 'All';
           state.selectedSubject = 'All';
           render();
           const sec = document.getElementById('paper-series-section');
@@ -2685,7 +2742,15 @@
       document.querySelectorAll('[data-exam-select]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.selectedExam = btn.getAttribute('data-exam-select');
+          state.selectedSubExam = 'All';
           state.selectedSubject = 'All';
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-subexam-select]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedSubExam = btn.getAttribute('data-subexam-select');
           render();
         });
       });
@@ -3194,14 +3259,14 @@
       function detectExamCategory(item) {
         const overrideEl = typeof document !== 'undefined' ? document.getElementById('admin-exam-override') : null;
         const overrideVal = overrideEl ? overrideEl.value : 'AUTO';
-        const validExams = ['RPSC', 'Railway', 'SSC', 'Other'];
+        const validExams = ['RPSC', 'RSSB', 'Railway', 'SSC'];
         if (overrideVal && overrideVal !== 'AUTO' && validExams.includes(overrideVal)) return overrideVal;
-        if (item.exam && validExams.includes(String(item.exam).trim())) return String(item.exam).trim();
+        if (item.exam && validExams.includes(normalizeExamName(item.exam)) && String(item.exam).trim() !== 'Other') return normalizeExamName(item.exam);
         const hint = `${item.exam || ''} ${item.exam_shift || ''} ${item.tag || ''} ${item.parent_chapter || ''} ${item.topic_name || ''}`.toLowerCase();
         if (/rrb|railway|ntpc|group\s*d|alp|आरआरबी|रेलवे|एनटीपीसी/.test(hint)) return 'Railway';
-        if (/rpsc|ras|eo\/ro|2nd\s*grade|आरपीएससी|आरएएस/.test(hint)) return 'RPSC';
+        if (/rpsc|ras|eo\/ro|psi|1st\s*grade|2nd\s*grade|आरपीएससी|आरएएस/.test(hint)) return 'RPSC';
         if (/ssc|cgl|chsl|mts|steno|एसएससी/.test(hint)) return 'SSC';
-        return 'Other';
+        return 'RSSB';
       }
 
       function parseCorrectIndex(val) {
@@ -3530,7 +3595,7 @@
             const finalHi = optsHi.length === 4 ? optsHi : optsEn;
             return {
               id: String(row.id),
-              exam: row.exam || 'Other',
+              exam: normalizeExamName(row.exam),
               subject: row.subject || 'General',
               tag: row.tag || 'PYQ',
               q_en: row.q_en || row.q_hi || '',
