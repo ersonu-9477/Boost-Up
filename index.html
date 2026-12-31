@@ -655,7 +655,7 @@
       selectedSubject: 'All',
       searchQuery: '',
       shuffleQuestions: false,
-      mockDurationMin: 15,
+      mockDurationMin: -1,
       mockNegative: 0.33,
       // Pending mock launch config for instructions screen
       pendingMockList: null,
@@ -784,6 +784,13 @@
     function getQExp(q) {
       if (state.lang === 'hi' && q.exp_hi && q.exp_hi.trim()) return q.exp_hi;
       return q.exp_en || q.exp_hi || 'No explanation available.';
+    }
+
+    function getEffectiveMockMinutes(qCount) {
+      if (state.mockDurationMin === -1) {
+        return Math.max(5, Math.round((qCount || 0) * 1.2));
+      }
+      return state.mockDurationMin;
     }
 
     function getFilteredQuestions() {
@@ -970,7 +977,8 @@
         render();
         return;
       }
-      const totalSec = state.mockDurationMin > 0 ? state.mockDurationMin * 60 : 0;
+      const effMin = getEffectiveMockMinutes(list.length);
+      const totalSec = effMin > 0 ? effMin * 60 : 0;
       state.mock = {
         title: state.pendingMockTitle || 'PYQ CBT Mock',
         list,
@@ -1292,9 +1300,12 @@
                   <div>
                     <label for="setup-timer" class="block text-[11px] font-semibold text-slate-600 mb-1">Timer Duration</label>
                     <select id="setup-timer" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-teal-500 focus:outline-none">
-                      <option value="10" ${state.mockDurationMin === 10 ? 'selected' : ''}>10 Minutes</option>
+                      <option value="-1" ${state.mockDurationMin === -1 ? 'selected' : ''}>Auto (${Math.max(5, Math.round(filtered.length * 1.2))} Min)</option>
                       <option value="15" ${state.mockDurationMin === 15 ? 'selected' : ''}>15 Minutes</option>
                       <option value="30" ${state.mockDurationMin === 30 ? 'selected' : ''}>30 Minutes</option>
+                      <option value="60" ${state.mockDurationMin === 60 ? 'selected' : ''}>60 Minutes (1 Hr)</option>
+                      <option value="120" ${state.mockDurationMin === 120 ? 'selected' : ''}>120 Minutes (2 Hrs)</option>
+                      <option value="180" ${state.mockDurationMin === 180 ? 'selected' : ''}>180 Minutes (3 Hrs)</option>
                       <option value="0" ${state.mockDurationMin === 0 ? 'selected' : ''}>No Time Limit</option>
                     </select>
                   </div>
@@ -1348,7 +1359,7 @@
                 <div class="text-[11px] text-slate-500 font-semibold">Questions</div>
               </div>
               <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
-                <div class="text-lg font-extrabold text-teal-700">${state.mockDurationMin > 0 ? state.mockDurationMin + ' Min' : 'No Limit'}</div>
+                <div class="text-lg font-extrabold text-teal-700">${getEffectiveMockMinutes(list.length) > 0 ? getEffectiveMockMinutes(list.length) + ' Min' : 'No Limit'}</div>
                 <div class="text-[11px] text-slate-500 font-semibold">Duration</div>
               </div>
               <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
