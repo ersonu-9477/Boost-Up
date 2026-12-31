@@ -2099,71 +2099,109 @@
 
     function renderAbhyas() {
       const a = state.abhyas;
+      if (!a.answers) a.answers = {};
+      if (a.showPalette === undefined) a.showPalette = true;
       const q = a.list[a.index];
       const opts = getQOptions(q);
       const labels = ['A', 'B', 'C', 'D', 'E'];
       const isBookmarked = state.bookmarks.includes(q.id);
       const isFlagged = state.flagged.includes(q.id);
       const currentStatus = state.abhyasStatus[q.id] || '';
+      const picked = a.selectedOpt !== undefined ? a.selectedOpt : a.answers[q.id];
+      const isRevealed = Boolean(a.revealed || a.answers[q.id] !== undefined);
 
       const masteredCount = a.list.filter(item => state.abhyasStatus[item.id] === 'mastered').length;
       const revisionCount = a.list.filter(item => state.abhyasStatus[item.id] === 'revision').length;
       const pct = a.list.length > 0 ? Math.round(((a.index + 1) / a.list.length) * 100) : 0;
 
+      const paletteButtonsHtml = a.list.map((item, idx) => {
+        const st = state.abhyasStatus[item.id] || '';
+        const ans = a.answers[item.id];
+        let cls = 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200';
+        if (st === 'mastered') {
+          cls = 'bg-emerald-600 text-white border-emerald-700';
+        } else if (st === 'revision') {
+          cls = 'bg-amber-400 text-slate-900 border-amber-500';
+        } else if (ans !== undefined) {
+          if (ans === item.correct) cls = 'bg-emerald-600 text-white border-emerald-700';
+          else if (ans === 4) cls = 'bg-amber-400 text-slate-900 border-amber-500';
+          else cls = 'bg-rose-600 text-white border-rose-700';
+        }
+        const activeRing = idx === a.index ? ' ring-2 ring-indigo-600 ring-offset-1 scale-105 font-extrabold' : ' font-bold';
+        return `<button type="button" data-abhyas-jump="${idx}" class="h-8 min-w-[2.1rem] px-1 rounded-lg border text-xs transition shrink-0 ${cls}${activeRing}">${idx + 1}</button>`;
+      }).join('');
+
       return `
-        <div class="max-w-3xl mx-auto space-y-4">
-          <!-- Abhyas Top Bar -->
-          <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-xs">
-            <button id="abhyas-back-btn" type="button" class="text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
-              <i data-lucide="arrow-left" class="w-4 h-4"></i>
-              <span>Dashboard</span>
-            </button>
-            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
-              <span class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 font-bold">Abhyas ${a.index + 1} / ${a.list.length}</span>
-              <span class="px-2 py-1 rounded-full bg-emerald-50 text-emerald-700">Mastered: ${masteredCount}</span>
-              <span class="px-2 py-1 rounded-full bg-amber-50 text-amber-800">Revision: ${revisionCount}</span>
-              <button id="abhyas-toggle-opts-btn" type="button" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700">
-                ${a.showOptions ? 'Hide Options (Recall)' : 'Show Options'}
+        <div class="max-w-3xl mx-auto space-y-2.5 pb-20">
+          <!-- Compact Stable Abhyas Top Bar -->
+          <div class="bg-white rounded-2xl border border-slate-200 px-3 py-2 flex items-center justify-between gap-2 shadow-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-extrabold whitespace-nowrap">Q ${a.index + 1} / ${a.list.length}</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold hidden sm:inline">✓ ${masteredCount}</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[10px] font-bold hidden sm:inline">↻ ${revisionCount}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="abhyas-palette-toggle-btn" type="button" class="px-2.5 py-1 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 text-[11px] font-bold flex items-center gap-1">
+                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                <span>Palette ${a.showPalette ? '▲' : '▼'}</span>
+              </button>
+              <button id="abhyas-toggle-opts-btn" type="button" class="px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] font-semibold">
+                ${a.showOptions ? 'Recall' : 'Opts'}
               </button>
             </div>
           </div>
 
-          <!-- Progress Bar -->
-          <div class="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+          <!-- Compact Horizontal Number Strip / Expandable Palette -->
+          ${a.showPalette ? `
+            <div class="bg-white rounded-2xl border border-slate-200 p-2.5 shadow-xs space-y-1.5">
+              <div class="flex items-center justify-between text-[10px] font-semibold text-slate-500 px-0.5">
+                <span>Tap number to jump (✓ ${masteredCount} • ↻ ${revisionCount})</span>
+                <div class="flex items-center gap-2">
+                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-600"></span>Right</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-600"></span>Wrong</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Rev/E</span>
+                </div>
+              </div>
+              <div id="abhyas-palette-grid" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto pr-1">
+                ${paletteButtonsHtml}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Thin Progress Bar -->
+          <div class="h-1 w-full bg-slate-200 rounded-full overflow-hidden">
             <div class="h-full bg-indigo-600 transition-all" style="width: ${pct}%"></div>
           </div>
 
-          <!-- Abhyas Flash Card -->
-          <div class="exam-question-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold">${escapeHtml(q.exam)}</span>
-                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-semibold">${escapeHtml(q.subject)}</span>
-                <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">${escapeHtml(q.tag)}</span>
-                ${currentStatus === 'mastered' ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Mastered ✓</span>' : ''}
-                ${currentStatus === 'revision' ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">Need Revision</span>' : ''}
+          <!-- Stable Abhyas Question Card (Fits cleanly on 1 mobile screen) -->
+          <div class="exam-question-card bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold">${escapeHtml(q.exam)}</span>
+                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-semibold truncate max-w-[140px]">${escapeHtml(q.subject)}</span>
+                ${currentStatus === 'mastered' ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Mastered ✓</span>' : ''}
+                ${currentStatus === 'revision' ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Revision</span>' : ''}
               </div>
-              <div class="flex items-center gap-1.5">
-                <button type="button" data-flag-toggle="${q.id}" class="p-2 rounded-lg border transition ${isFlagged ? 'bg-rose-50 border-rose-300 text-rose-600' : 'border-slate-200 text-slate-400 hover:text-rose-500'}" title="Report / Flag">
-                  <i data-lucide="flag" class="w-4 h-4"></i>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-flag-toggle="${q.id}" class="p-1.5 rounded-lg border transition ${isFlagged ? 'bg-rose-50 border-rose-300 text-rose-600' : 'border-slate-200 text-slate-400 hover:text-rose-500'}" title="Report / Flag">
+                  <i data-lucide="flag" class="w-3.5 h-3.5"></i>
                 </button>
-                <button type="button" data-bookmark-toggle="${q.id}" class="p-2 rounded-lg border transition ${isBookmarked ? 'bg-amber-50 border-amber-300 text-amber-600' : 'border-slate-200 text-slate-400 hover:text-amber-500'}" title="Bookmark">
-                  <i data-lucide="bookmark" class="w-4 h-4 ${isBookmarked ? 'fill-amber-500' : ''}"></i>
+                <button type="button" data-bookmark-toggle="${q.id}" class="p-1.5 rounded-lg border transition ${isBookmarked ? 'bg-amber-50 border-amber-300 text-amber-600' : 'border-slate-200 text-slate-400 hover:text-amber-500'}" title="Bookmark">
+                  <i data-lucide="bookmark" class="w-3.5 h-3.5 ${isBookmarked ? 'fill-amber-500' : ''}"></i>
                 </button>
               </div>
             </div>
 
-            <div class="exam-question-text ${getQuestionFontClass()} font-semibold text-slate-900 leading-relaxed ${state.lang === 'hi' ? 'hindi-text' : ''}">
-              <span class="text-indigo-600 font-bold mr-1.5">Q${a.index + 1}.</span>${escapeHtml(getQText(q))}
+            <div class="exam-question-text ${getQuestionFontClass()} font-extrabold text-slate-900 leading-snug ${state.lang === 'hi' ? 'hindi-text' : ''}">
+              <span class="text-indigo-600 font-extrabold mr-1.5">Q${a.index + 1}.</span>${escapeHtml(getQText(q))}
             </div>
 
             ${a.showOptions ? `
-              <div class="exam-options-wrap grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="exam-options-wrap grid grid-cols-1 sm:grid-cols-2 gap-2">
                 ${opts.map((optText, i) => {
-                  const picked = a.selectedOpt;
                   let highlight = 'opt-pink-default';
                   let badge = 'bg-white border border-pink-200 text-slate-700';
-                  if (a.revealed) {
+                  if (isRevealed) {
                     if (i === q.correct) {
                       highlight = 'opt-correct-green font-semibold';
                       badge = 'bg-emerald-600 text-white';
@@ -2176,53 +2214,53 @@
                     }
                   }
                   return `
-                    <button type="button" data-abhyas-opt="${i}" ${a.revealed ? 'disabled' : ''} class="w-full p-3 rounded-xl border text-left flex items-start gap-2.5 transition ${highlight}">
+                    <button type="button" data-abhyas-opt="${i}" ${isRevealed ? 'disabled' : ''} class="w-full px-3 py-2.5 rounded-xl border text-left flex items-center gap-2.5 transition ${highlight}">
                       <span class="w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 ${badge}">${labels[i]}</span>
-                      <span class="${getOptionFontClass()} ${state.lang === 'hi' ? 'hindi-text' : ''}">${escapeHtml(optText)}</span>
+                      <span class="${getOptionFontClass()} leading-snug ${state.lang === 'hi' ? 'hindi-text' : ''}">${escapeHtml(optText)}</span>
                     </button>
                   `;
                 }).join('')}
               </div>
             ` : `
-              <div class="rounded-xl border border-dashed border-indigo-200 bg-indigo-50/40 p-3.5 text-xs text-indigo-800 font-medium">
-                Active Recall Mode: Think of the answer in your head first, then tap "Show Answer &amp; Explanation" below.
+              <div class="rounded-xl border border-dashed border-indigo-200 bg-indigo-50/40 p-3 text-xs text-indigo-800 font-medium">
+                Active Recall Mode: Dimag me answer sochein, fir "Show Answer" dabayein.
               </div>
             `}
 
-            ${!a.revealed ? `
-              <button id="abhyas-reveal-btn" type="button" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm flex items-center justify-center gap-2 transition">
+            ${!isRevealed ? `
+              <button id="abhyas-reveal-btn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center justify-center gap-2 transition">
                 <i data-lucide="eye" class="w-4 h-4"></i>
                 <span>Show Answer &amp; Explanation (उत्तर देखें)</span>
               </button>
             ` : `
-              <div class="rounded-xl p-4 border bg-emerald-50/70 border-emerald-200 space-y-2">
+              <div class="rounded-xl p-3.5 border bg-emerald-50/70 border-emerald-200 space-y-1.5">
                 <div class="text-xs font-bold text-emerald-900">
                   Correct Answer: ${labels[q.correct]}. ${escapeHtml(opts[q.correct])}
                 </div>
                 <p class="text-xs sm:text-sm text-slate-700 leading-relaxed ${state.lang === 'hi' ? 'hindi-text' : ''}">${escapeHtml(getQExp(q))}</p>
               </div>
-              <div class="grid grid-cols-2 gap-3 pt-1">
-                <button id="abhyas-need-rev-btn" type="button" class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center justify-center gap-1.5 transition">
-                  <i data-lucide="rotate-cw" class="w-4 h-4"></i>
-                  <span>Need Revision (दोहराएं)</span>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button id="abhyas-need-rev-btn" type="button" class="py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                  <span>Need Revision</span>
                 </button>
-                <button id="abhyas-mastered-btn" type="button" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center justify-center gap-1.5 transition">
-                  <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                  <span>Mastered (याद हो गया)</span>
+                <button id="abhyas-mastered-btn" type="button" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                  <span>Mastered</span>
                 </button>
               </div>
             `}
 
-            <div class="exam-bottom-nav pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-              <button id="abhyas-prev-btn" type="button" ${a.index === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 flex items-center gap-1.5">
+            <div class="exam-bottom-nav pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+              <button id="abhyas-prev-btn" type="button" ${a.index === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 flex items-center gap-1">
                 <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                <span>Previous</span>
+                <span>Prev</span>
               </button>
-              <button id="abhyas-reset-btn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-rose-600">
-                Reset Progress
+              <button id="abhyas-reset-btn" type="button" class="px-2.5 py-2 rounded-xl text-[11px] font-semibold text-slate-500 hover:text-rose-600">
+                Reset
               </button>
-              <button id="abhyas-next-btn" type="button" ${a.index === a.list.length - 1 ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold disabled:opacity-40 flex items-center gap-1.5">
-                <span>Skip / Next</span>
+              <button id="abhyas-next-btn" type="button" ${a.index === a.list.length - 1 ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold disabled:opacity-40 flex items-center gap-1">
+                <span>Next</span>
                 <i data-lucide="chevron-right" class="w-4 h-4"></i>
               </button>
             </div>
@@ -3170,10 +3208,27 @@
       });
       document.querySelectorAll('[data-abhyas-opt]').forEach(btn => {
         btn.addEventListener('click', () => {
-          if (state.abhyas.revealed) return;
-          state.abhyas.selectedOpt = Number(btn.getAttribute('data-abhyas-opt'));
-          state.abhyas.revealed = true;
+          const a = state.abhyas;
+          const q = a.list[a.index];
+          if (!a.answers) a.answers = {};
+          if (a.revealed || a.answers[q.id] !== undefined) return;
+          const prevY = window.scrollY;
+          const pickedIdx = Number(btn.getAttribute('data-abhyas-opt'));
+          a.selectedOpt = pickedIdx;
+          a.answers[q.id] = pickedIdx;
+          a.revealed = true;
           render();
+          window.scrollTo({ top: prevY, behavior: 'instant' });
+        });
+      });
+
+      document.querySelectorAll('[data-abhyas-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.abhyas.index = Number(btn.getAttribute('data-abhyas-jump'));
+          state.abhyas.revealed = false;
+          state.abhyas.selectedOpt = undefined;
+          render();
+          window.scrollTo({ top: 0, behavior: 'instant' });
         });
       });
       document.querySelectorAll('[data-hub-exam]').forEach(btn => {
@@ -3358,6 +3413,12 @@
       const aBack = document.getElementById('abhyas-back-btn');
       if (aBack) aBack.addEventListener('click', () => { state.view = 'home'; render(); });
 
+      const aPalToggle = document.getElementById('abhyas-palette-toggle-btn');
+      if (aPalToggle) aPalToggle.addEventListener('click', () => {
+        state.abhyas.showPalette = !state.abhyas.showPalette;
+        render();
+      });
+
       const aToggleOpts = document.getElementById('abhyas-toggle-opts-btn');
       if (aToggleOpts) aToggleOpts.addEventListener('click', () => {
         state.abhyas.showOptions = !state.abhyas.showOptions;
@@ -3387,8 +3448,9 @@
         if (state.abhyas.index > 0) {
           state.abhyas.index -= 1;
           state.abhyas.revealed = false;
-        state.abhyas.selectedOpt = undefined;
+          state.abhyas.selectedOpt = undefined;
           render();
+          window.scrollTo({ top: 0, behavior: 'instant' });
         }
       });
 
@@ -3397,14 +3459,15 @@
         if (state.abhyas.index < state.abhyas.list.length - 1) {
           state.abhyas.index += 1;
           state.abhyas.revealed = false;
-        state.abhyas.selectedOpt = undefined;
+          state.abhyas.selectedOpt = undefined;
           render();
+          window.scrollTo({ top: 0, behavior: 'instant' });
         }
       });
 
       const aReset = document.getElementById('abhyas-reset-btn');
       if (aReset) aReset.addEventListener('click', () => {
-        state.abhyasStatus = {};
+        state.abhyasStatus = {}; state.abhyas.answers = {}; state.abhyas.revealed = false; state.abhyas.selectedOpt = undefined;
         safeSave(STORAGE_KEYS.ABHYAS, state.abhyasStatus);
         showToast('Abhyas revision progress reset');
         render();
