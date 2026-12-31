@@ -1,0 +1,2493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PYQ Master — RPSC, Railway, SSC &amp; Other Exams</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+      background-color: #f4f7fb;
+      color: #0f172a;
+    }
+    .hindi-text {
+      font-family: 'Noto Sans Devanagari', 'Inter', system-ui, sans-serif;
+      line-height: 1.65;
+    }
+    .palette-btn {
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .palette-btn:active {
+      transform: scale(0.95);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+  <meta name="theme-color" content="#0d9488" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top App Bar -->
+  <header id="main-header" class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-2 sm:gap-3">
+      <button id="brand-home-btn" type="button" class="flex items-center gap-2.5 text-left focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="book-open-check" class="w-5 h-5"></i>
+        </div>
+        <div class="leading-tight">
+          <div class="font-extrabold text-slate-900 text-base tracking-tight">PYQ Master</div>
+          <div class="text-[11px] font-medium text-slate-500 hidden sm:block">RPSC • Railway • SSC • Other Exams</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Font Size Controls -->
+        <div class="hidden md:flex items-center rounded-lg border border-slate-200 bg-slate-50 overflow-hidden">
+          <button id="font-dec-btn" type="button" class="px-2 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-200 transition" title="Decrease Font Size">A-</button>
+          <button id="font-inc-btn" type="button" class="px-2 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-200 border-l border-slate-200 transition" title="Increase Font Size">A+</button>
+        </div>
+
+        <!-- Language Toggle -->
+        <button id="lang-toggle-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition" title="Switch Language">
+          <i data-lucide="languages" class="w-3.5 h-3.5 text-teal-600"></i>
+          <span id="lang-toggle-label">हिंदी (HI)</span>
+        </button>
+
+        <!-- Bookmarks Button -->
+        <button id="nav-bookmarks-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-amber-50 hover:border-amber-200 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition">
+          <i data-lucide="bookmark" class="w-3.5 h-3.5 text-amber-500"></i>
+          <span class="hidden sm:inline">Saved</span>
+          <span id="bookmark-count-badge" class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">0</span>
+        </button>
+
+        <!-- Add / Import PYQ Button -->
+        <button id="open-import-btn" type="button" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+          <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+          <span>Add PYQ</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main id="app-root" class="flex-1 max-w-6xl w-full mx-auto px-4 py-5"></main>
+
+  <!-- Add / Import PYQ Modal -->
+  <div id="import-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Add or Import PYQ Questions</h2>
+          <p class="text-xs text-slate-500">Add a single question via form or bulk import/export your question bank in JSON.</p>
+        </div>
+        <button id="close-import-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Tabs -->
+      <div class="px-5 pt-3 border-b border-slate-200 flex gap-2">
+        <button id="tab-form-btn" type="button" class="px-3 py-2 text-xs font-semibold border-b-2 border-teal-600 text-teal-700">Quick Form</button>
+        <button id="tab-json-btn" type="button" class="px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700">Bulk JSON Import / Export</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto flex-1">
+        <!-- Quick Form Panel -->
+        <form id="add-question-form" class="space-y-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="q-exam">Exam Category</label>
+              <select id="q-exam" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                <option value="RPSC">RPSC</option>
+                <option value="Railway">Railway (RRB)</option>
+                <option value="SSC">SSC</option>
+                <option value="Other">Other Exams</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="q-subject">Subject</label>
+              <input id="q-subject" type="text" required placeholder="e.g., Rajasthan GK, Polity, Maths" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="q-tag">Exam &amp; Year Tag</label>
+              <input id="q-tag" type="text" required placeholder="e.g., RPSC RAS Pre 2023" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="q-text-en">Question (English)</label>
+              <textarea id="q-text-en" rows="2" required placeholder="Enter question in English..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="q-text-hi">Question (Hindi — Optional)</label>
+              <textarea id="q-text-hi" rows="2" placeholder="हिंदी में प्रश्न लिखें (वैकल्पिक)..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs hindi-text focus:ring-2 focus:ring-teal-500 focus:outline-none"></textarea>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="q-opt-0">Option A</label>
+              <input id="q-opt-0" type="text" required placeholder="Option A text" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="q-opt-1">Option B</label>
+              <input id="q-opt-1" type="text" required placeholder="Option B text" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="q-opt-2">Option C</label>
+              <input id="q-opt-2" type="text" required placeholder="Option C text" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="q-opt-3">Option D</label>
+              <input id="q-opt-3" type="text" required placeholder="Option D text" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="q-correct">Correct Option</label>
+              <select id="q-correct" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                <option value="0">Option A</option>
+                <option value="1">Option B</option>
+                <option value="2">Option C</option>
+                <option value="3">Option D</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="q-exp-en">Explanation</label>
+              <input id="q-exp-en" type="text" required placeholder="Short explanation for the correct answer..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="pt-2 flex justify-end gap-2">
+            <button id="cancel-form-btn" type="button" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-sm">Save Question</button>
+          </div>
+        </form>
+
+        <!-- Bulk JSON Panel -->
+        <div id="json-import-panel" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <p class="text-xs text-slate-600">Paste an array of PYQ objects in JSON format. Use the template below or export your current bank.</p>
+            <div class="flex gap-2">
+              <button id="copy-sample-json-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">Copy Sample JSON</button>
+              <button id="export-bank-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">Export Current Bank</button>
+            </div>
+          </div>
+          <textarea id="json-input-area" rows="8" placeholder='[{"exam":"RPSC","subject":"Rajasthan GK","tag":"RPSC RAS Pre","q_en":"...","q_hi":"...","options_en":["A","B","C","D"],"options_hi":["A","B","C","D"],"correct":0,"exp_en":"...","exp_hi":"..."}]' class="w-full rounded-xl border border-slate-300 p-3 font-mono text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none"></textarea>
+          <div id="json-error-msg" class="hidden text-xs text-rose-600 font-medium"></div>
+          <div class="flex justify-end gap-2">
+            <button id="load-sample-into-box-btn" type="button" class="px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">Insert Sample Template</button>
+            <button id="import-json-submit-btn" type="button" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-sm">Import Questions</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submit Test Confirmation Modal -->
+  <div id="submit-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-5">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
+          <i data-lucide="send" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Submit Mock Test?</h3>
+          <p class="text-xs text-slate-500">Review your attempt summary before final submission.</p>
+        </div>
+      </div>
+      <div id="submit-summary-grid" class="grid grid-cols-2 gap-2.5 my-4"></div>
+      <div class="flex justify-end gap-2.5">
+        <button id="cancel-submit-btn" type="button" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">Resume Test</button>
+        <button id="confirm-submit-btn" type="button" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-sm">Submit &amp; View Score</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_QUESTIONS = [
+      // RPSC
+      {
+        id: 'rpsc-1',
+        exam: 'RPSC',
+        subject: 'Rajasthan GK',
+        tag: 'RPSC RAS Pre',
+        q_en: 'In which district of Rajasthan is the Kalibangan archaeological site located?',
+        q_hi: 'राजस्थान के किस जिले में कालीबंगा पुरातात्विक स्थल स्थित है?',
+        options_en: ['Sri Ganganagar', 'Hanumangarh', 'Bikaner', 'Churu'],
+        options_hi: ['श्री गंगानगर', 'हनुमानगढ़', 'बीकानेर', 'चूरू'],
+        correct: 1,
+        exp_en: 'Kalibangan is an important Indus Valley Civilization site situated on the banks of the Ghaggar river in Hanumangarh district of Rajasthan.',
+        exp_hi: 'कालीबंगा सिंधु घाटी सभ्यता का एक प्रमुख स्थल है, जो राजस्थान के हनुमानगढ़ जिले में घग्गर नदी के किनारे स्थित है।'
+      },
+      {
+        id: 'rpsc-2',
+        exam: 'RPSC',
+        subject: 'Indian Polity',
+        tag: 'RPSC EO/RO',
+        q_en: 'Which Constitutional Amendment Act added Part IX-A (Municipalities) to the Indian Constitution?',
+        q_hi: 'किस संविधान संशोधन अधिनियम द्वारा भारतीय संविधान में भाग IX-A (नगरपालिकाएं) जोड़ा गया?',
+        options_en: ['72nd Amendment Act, 1992', '73rd Amendment Act, 1992', '74th Amendment Act, 1992', '76th Amendment Act, 1994'],
+        options_hi: ['72वां संशोधन अधिनियम, 1992', '73वां संशोधन अधिनियम, 1992', '74वां संशोधन अधिनियम, 1992', '76वां संशोधन अधिनियम, 1994'],
+        correct: 2,
+        exp_en: 'The 74th Constitutional Amendment Act, 1992 granted constitutional status to Urban Local Bodies by adding Part IX-A (Articles 243P to 243ZG) and the 12th Schedule.',
+        exp_hi: '74वें संविधान संशोधन अधिनियम, 1992 ने भाग IX-A (अनुच्छेद 243P से 243ZG) और 12वीं अनुसूची को जोड़कर शहरी स्थानीय निकायों को संवैधानिक दर्जा प्रदान किया।'
+      },
+      {
+        id: 'rpsc-3',
+        exam: 'RPSC',
+        subject: 'Rajasthan GK',
+        tag: 'RPSC 2nd Grade',
+        q_en: 'Which river of Rajasthan is popularly known as "Van Ki Asha" (Hope of the Forest)?',
+        q_hi: 'राजस्थान की किस नदी को "वन की आशा" के नाम से जाना जाता है?',
+        options_en: ['Chambal', 'Luni', 'Mahi', 'Banas'],
+        options_hi: ['चंबल', 'लूणी', 'माही', 'बनास'],
+        correct: 3,
+        exp_en: 'The Banas River originates from the Khamnor hills of the Aravalli Range in Rajsamand district and is famously called "Van Ki Asha".',
+        exp_hi: 'बनास नदी राजसमंद जिले में अरावली पर्वतमाला की खमनोर पहाड़ियों से निकलती है और इसे प्रसिद्ध रूप से "वन की आशा" कहा जाता है।'
+      },
+      {
+        id: 'rpsc-4',
+        exam: 'RPSC',
+        subject: 'Indian Polity',
+        tag: 'RPSC RAS Pre',
+        q_en: 'Who appoints the Chairman and members of the Rajasthan Public Service Commission (RPSC)?',
+        q_hi: 'राजस्थान लोक सेवा आयोग (RPSC) के अध्यक्ष और सदस्यों की नियुक्ति कौन करता है?',
+        options_en: ['President of India', 'Chief Minister of Rajasthan', 'Governor of Rajasthan', 'Chief Justice of Rajasthan High Court'],
+        options_hi: ['भारत के राष्ट्रपति', 'राजस्थान के मुख्यमंत्री', 'राजस्थान के राज्यपाल', 'राजस्थान उच्च न्यायालय के मुख्य न्यायाधीश'],
+        correct: 2,
+        exp_en: 'Under Article 316(1) of the Constitution, the Chairman and members of a State Public Service Commission are appointed by the Governor of the State, though they can only be removed by the President.',
+        exp_hi: 'संविधान के अनुच्छेद 316(1) के तहत राज्य लोक सेवा आयोग के अध्यक्ष और सदस्यों की नियुक्ति राज्य के राज्यपाल द्वारा की जाती है, हालांकि उन्हें केवल राष्ट्रपति द्वारा ही हटाया जा सकता है।'
+      },
+      // Railway
+      {
+        id: 'rail-1',
+        exam: 'Railway',
+        subject: 'General Science',
+        tag: 'RRB NTPC',
+        q_en: 'What is the SI unit of electrical resistance?',
+        q_hi: 'विद्युत प्रतिरोध (Electrical Resistance) की SI इकाई क्या है?',
+        options_en: ['Volt', 'Ampere', 'Ohm', 'Watt'],
+        options_hi: ['वोल्ट', 'एम्पीयर', 'ओम (Ohm)', 'वाट'],
+        correct: 2,
+        exp_en: 'The SI unit of electrical resistance is the Ohm (Ω), named after German physicist Georg Simon Ohm (R = V / I).',
+        exp_hi: 'विद्युत प्रतिरोध की SI इकाई ओम (Ω) है, जिसका नाम जर्मन भौतिक विज्ञानी जॉर्ज साइमन ओम के नाम पर रखा गया है (R = V / I)।'
+      },
+      {
+        id: 'rail-2',
+        exam: 'Railway',
+        subject: 'General Science',
+        tag: 'RRB Group D',
+        q_en: 'Which vitamin is essential for the normal clotting of blood in the human body?',
+        q_hi: 'मानव शरीर में रक्त का थक्का जमने (Blood Clotting) के लिए कौन सा विटामिन आवश्यक है?',
+        options_en: ['Vitamin A', 'Vitamin C', 'Vitamin D', 'Vitamin K'],
+        options_hi: ['विटामिन A', 'विटामिन C', 'विटामिन D', 'विटामिन K'],
+        correct: 3,
+        exp_en: 'Vitamin K (Phylloquinone) is required for the synthesis of prothrombin and other clotting factors in the liver.',
+        exp_hi: 'विटामिन K (फिलोक्विनोन) यकृत में प्रोथ्रोम्बिन और अन्य रक्त स्कंदन कारकों के संश्लेषण के लिए आवश्यक है।'
+      },
+      {
+        id: 'rail-3',
+        exam: 'Railway',
+        subject: 'Mathematics',
+        tag: 'RRB NTPC',
+        q_en: 'A train 150 meters long crosses a telegraph pole in 15 seconds. What is the speed of the train in km/h?',
+        q_hi: '150 मीटर लंबी एक ट्रेन एक खंभे को 15 सेकंड में पार करती है। ट्रेन की गति किमी/घंटा में क्या है?',
+        options_en: ['30 km/h', '36 km/h', '45 km/h', '54 km/h'],
+        options_hi: ['30 किमी/घंटा', '36 किमी/घंटा', '45 किमी/घंटा', '54 किमी/घंटा'],
+        correct: 1,
+        exp_en: 'Speed = Distance / Time = 150 / 15 = 10 m/s. To convert m/s to km/h, multiply by 18/5: 10 × (18/5) = 36 km/h.',
+        exp_hi: 'गति = दूरी / समय = 150 / 15 = 10 मी/से। इसे किमी/घंटा में बदलने के लिए 18/5 से गुणा करें: 10 × (18/5) = 36 किमी/घंटा।'
+      },
+      {
+        id: 'rail-4',
+        exam: 'Railway',
+        subject: 'Static GK',
+        tag: 'RRB NTPC',
+        q_en: 'Where is the headquarters of the North Western Railway (NWR) zone located?',
+        q_hi: 'उत्तर पश्चिम रेलवे (NWR) ज़ोन का मुख्यालय कहाँ स्थित है?',
+        options_en: ['Jaipur', 'Jodhpur', 'Ajmer', 'Bikaner'],
+        options_hi: ['जयपुर', 'जोधपुर', 'अजमेर', 'बीकानेर'],
+        correct: 0,
+        exp_en: 'The North Western Railway zone was formed in 2002 with its headquarters at Jaipur, covering Jaipur, Jodhpur, Ajmer, and Bikaner divisions.',
+        exp_hi: 'उत्तर पश्चिम रेलवे ज़ोन का गठन 2002 में हुआ था और इसका मुख्यालय जयपुर में स्थित है।'
+      },
+      // SSC
+      {
+        id: 'ssc-1',
+        exam: 'SSC',
+        subject: 'Indian Polity',
+        tag: 'SSC CGL',
+        q_en: 'Which Article of the Indian Constitution abolishes "Untouchability" and forbids its practice in any form?',
+        q_hi: 'भारतीय संविधान का कौन सा अनुच्छेद "अस्पृश्यता" (Untouchability) का उन्मूलन करता है?',
+        options_en: ['Article 15', 'Article 16', 'Article 17', 'Article 18'],
+        options_hi: ['अनुच्छेद 15', 'अनुच्छेद 16', 'अनुच्छेद 17', 'अनुच्छेद 18'],
+        correct: 2,
+        exp_en: 'Article 17 under the Right to Equality abolishes untouchability and declares its enforcement a punishable offence in accordance with law.',
+        exp_hi: 'समानता के अधिकार के तहत अनुच्छेद 17 अस्पृश्यता को समाप्त करता है और इसके किसी भी रूप में आचरण को कानूनन दंडनीय अपराध घोषित करता है।'
+      },
+      {
+        id: 'ssc-2',
+        exam: 'SSC',
+        subject: 'Indian History',
+        tag: 'SSC CHSL',
+        q_en: 'Who founded the "Arya Samaj" in Bombay in 1875?',
+        q_hi: '1875 में बंबई में "आर्य समाज" की स्थापना किसने की थी?',
+        options_en: ['Raja Ram Mohan Roy', 'Swami Dayananda Saraswati', 'Swami Vivekananda', 'Jyotiba Phule'],
+        options_hi: ['राजा राममोहन राय', 'स्वामी दयानंद सरस्वती', 'स्वामी विवेकानंद', 'ज्योतिबा फुले'],
+        correct: 1,
+        exp_en: 'Swami Dayananda Saraswati founded Arya Samaj in 1875 and gave the famous call "Go back to the Vedas".',
+        exp_hi: 'स्वामी दयानंद सरस्वती ने 1875 में आर्य समाज की स्थापना की थी और "वेदों की ओर लौटो" का प्रसिद्ध नारा दिया था।'
+      },
+      {
+        id: 'ssc-3',
+        exam: 'SSC',
+        subject: 'Mathematics',
+        tag: 'SSC CGL',
+        q_en: 'If the cost price of 12 articles is equal to the selling price of 10 articles, what is the profit percentage?',
+        q_hi: 'यदि 12 वस्तुओं का क्रय मूल्य 10 वस्तुओं के विक्रय मूल्य के बराबर है, तो लाभ प्रतिशत क्या है?',
+        options_en: ['16.67%', '20%', '22%', '25%'],
+        options_hi: ['16.67%', '20%', '22%', '25%'],
+        correct: 1,
+        exp_en: '12 × CP = 10 × SP ⇒ SP/CP = 12/10 = 6/5. Profit % = ((6 - 5) / 5) × 100 = 20%.',
+        exp_hi: '12 × CP = 10 × SP ⇒ SP/CP = 12/10 = 6/5। लाभ % = ((6 - 5) / 5) × 100 = 20%।'
+      },
+      {
+        id: 'ssc-4',
+        exam: 'SSC',
+        subject: 'Reasoning',
+        tag: 'SSC CGL',
+        q_en: 'Find the missing number in the following series: 2, 6, 12, 20, 30, ?',
+        q_hi: 'निम्नलिखित श्रृंखला में लुप्त संख्या ज्ञात कीजिए: 2, 6, 12, 20, 30, ?',
+        options_en: ['38', '40', '42', '44'],
+        options_hi: ['38', '40', '42', '44'],
+        correct: 2,
+        exp_en: 'The differences between consecutive terms increase by 2 each time: +4, +6, +8, +10, so the next difference is +12. 30 + 12 = 42.',
+        exp_hi: 'क्रमागत पदों के बीच का अंतर हर बार 2 बढ़ रहा है: +4, +6, +8, +10, इसलिए अगला अंतर +12 होगा। 30 + 12 = 42।'
+      },
+      // Other Exams
+      {
+        id: 'other-1',
+        exam: 'Other',
+        subject: 'Computer',
+        tag: 'RSSB CET',
+        q_en: 'In networking and web technologies, what does HTTP stand for?',
+        q_hi: 'नेटवर्किंग और वेब तकनीक में HTTP का पूर्ण रूप क्या है?',
+        options_en: ['HyperText Transfer Protocol', 'High Transmission Text Program', 'Hyperlink Tracking Transfer Process', 'Host Terminal Transfer Protocol'],
+        options_hi: ['हाइपरटेक्स्ट ट्रांसफर प्रोटोकॉल', 'हाई ट्रांसमिशन टेक्स्ट प्रोग्राम', 'हाइपरलिंक ट्रैकिंग ट्रांसफर प्रोसेस', 'होस्ट टर्मिनल ट्रांसफर प्रोटोकॉल'],
+        correct: 0,
+        exp_en: 'HTTP stands for HyperText Transfer Protocol, the foundational protocol used for transferring web pages and data over the World Wide Web.',
+        exp_hi: 'HTTP का अर्थ हाइपरटेक्स्ट ट्रांसफर प्रोटोकॉल है, जो वर्ल्ड वाइड वेब पर डेटा और वेब पेज स्थानांतरित करने का मूल प्रोटोकॉल है।'
+      },
+      {
+        id: 'other-2',
+        exam: 'Other',
+        subject: 'Geography',
+        tag: 'State PCS',
+        q_en: 'Which is the longest river in Peninsular India?',
+        q_hi: 'प्रायद्वीपीय भारत की सबसे लंबी नदी कौन सी है?',
+        options_en: ['Krishna', 'Narmada', 'Kaveri', 'Godavari'],
+        options_hi: ['कृष्णा', 'नर्मदा', 'कावेरी', 'गोदावरी'],
+        correct: 3,
+        exp_en: 'The Godavari (about 1,465 km) is the longest river in Peninsular India and is often called "Dakshin Ganga".',
+        exp_hi: 'गोदावरी (लगभग 1,465 किमी) प्रायद्वीपीय भारत की सबसे लंबी नदी है और इसे प्रायः "दक्षिण गंगा" कहा जाता है।'
+      },
+      {
+        id: 'other-3',
+        exam: 'Other',
+        subject: 'Economy',
+        tag: 'IBPS / Banking',
+        q_en: 'Which institution acts as the central bank and primary regulator of the banking system in India?',
+        q_hi: 'भारत में केंद्रीय बैंक और बैंकिंग प्रणाली के मुख्य नियामक के रूप में कौन सी संस्था कार्य करती है?',
+        options_en: ['SEBI', 'NABARD', 'Reserve Bank of India (RBI)', 'State Bank of India (SBI)'],
+        options_hi: ['सेबी (SEBI)', 'नाबार्ड (NABARD)', 'भारतीय रिज़र्व बैंक (RBI)', 'भारतीय स्टेट बैंक (SBI)'],
+        correct: 2,
+        exp_en: 'The Reserve Bank of India (RBI), established on 1 April 1935, is India’s central bank and regulates commercial banks under the Banking Regulation Act, 1949.',
+        exp_hi: 'भारतीय रिज़र्व बैंक (RBI), जिसकी स्थापना 1 अप्रैल 1935 को हुई थी, भारत का केंद्रीय बैंक है और बैंकिंग विनियमन अधिनियम, 1949 के तहत बैंकों को नियंत्रित करता है।'
+      },
+      {
+        id: 'other-4',
+        exam: 'Other',
+        subject: 'Reasoning',
+        tag: 'RSSB CET',
+        q_en: 'In a certain code language, "BOOK" is written as "CPPL". How will "EXAM" be written in that code?',
+        q_hi: 'एक निश्चित कूट भाषा में "BOOK" को "CPPL" लिखा जाता है। उसी कूट में "EXAM" को कैसे लिखा जाएगा?',
+        options_en: ['FYBN', 'FZBN', 'FXBM', 'EYBN'],
+        options_hi: ['FYBN', 'FZBN', 'FXBM', 'EYBN'],
+        correct: 0,
+        exp_en: 'Each letter is shifted forward by +1 in the English alphabet: E→F, X→Y, A→B, M→N, giving "FYBN".',
+        exp_hi: 'अंग्रेजी वर्णमाला में प्रत्येक अक्षर को +1 आगे बढ़ाया गया है: E→F, X→Y, A→B, M→N, जिससे "FYBN" बनता है।'
+      }
+    ];
+
+    const STORAGE_KEYS = {
+      QUESTIONS: 'pyq_master_questions_v1',
+      BOOKMARKS: 'pyq_master_bookmarks_v1',
+      HISTORY: 'pyq_master_history_v1',
+      FLAGS: 'pyq_master_flags_v1',
+      DAILY: 'pyq_master_daily_v1',
+      ABHYAS: 'pyq_master_abhyas_v1'
+    };
+
+    function safeLoad(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return parsed ?? fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeSave(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        // Ignore storage quota or restrictions
+      }
+    }
+
+    const state = {
+      view: 'home', // 'home' | 'instructions' | 'practice' | 'mock' | 'result' | 'bookmarks'
+      lang: 'hi', // 'en' | 'hi'
+      fontScale: 1, // 0 = sm, 1 = base, 2 = lg
+      questions: [],
+      bookmarks: [],
+      flagged: [],
+      history: [],
+      dailySolved: 0,
+      // Home filters
+      selectedExam: 'All',
+      selectedSubject: 'All',
+      searchQuery: '',
+      shuffleQuestions: false,
+      mockDurationMin: 15,
+      mockNegative: 0.33,
+      // Pending mock launch config for instructions screen
+      pendingMockList: null,
+      pendingMockTitle: '',
+      // Abhyas Mode (Rapid Revision & Active Recall)
+      abhyasStatus: {}, // qId -> 'mastered' | 'revision'
+      abhyas: {
+        list: [],
+        index: 0,
+        revealed: false,
+        showOptions: true,
+        onlyRevision: false
+      },
+      // Practice session
+      practice: {
+        list: [],
+        index: 0,
+        answers: {}, // qId -> optionIndex
+        showJumpGrid: false
+      },
+      // Mock test session
+      mock: {
+        title: '',
+        list: [],
+        index: 0,
+        activeSection: 'All',
+        answers: {}, // qId -> optionIndex
+        marked: {}, // qId -> boolean
+        visited: {}, // qId -> boolean
+        questionTime: {}, // qId -> seconds spent
+        negative: 0.33,
+        totalSeconds: 900,
+        remainingSeconds: 900,
+        elapsedSeconds: 0,
+        paused: false,
+        timerId: null,
+        mobilePaletteOpen: false
+      },
+      // Result view
+      result: {
+        summary: null,
+        filter: 'all' // 'all' | 'correct' | 'wrong' | 'skipped'
+      }
+    };
+
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    }
+
+    function initData() {
+      const savedQ = safeLoad(STORAGE_KEYS.QUESTIONS, null);
+      state.questions = Array.isArray(savedQ) && savedQ.length > 0 ? savedQ : [...DEFAULT_QUESTIONS];
+      const savedB = safeLoad(STORAGE_KEYS.BOOKMARKS, []);
+      state.bookmarks = Array.isArray(savedB) ? savedB : [];
+      const savedF = safeLoad(STORAGE_KEYS.FLAGS, []);
+      state.flagged = Array.isArray(savedF) ? savedF : [];
+      const savedH = safeLoad(STORAGE_KEYS.HISTORY, []);
+      state.history = Array.isArray(savedH) ? savedH : [];
+      const savedA = safeLoad(STORAGE_KEYS.ABHYAS, {});
+      state.abhyasStatus = savedA && typeof savedA === 'object' ? savedA : {};
+      const savedD = safeLoad(STORAGE_KEYS.DAILY, { date: getTodayKey(), count: 0 });
+      state.dailySolved = savedD && savedD.date === getTodayKey() ? Number(savedD.count || 0) : 0;
+    }
+
+    function incrementDailySolved(delta = 1) {
+      state.dailySolved += delta;
+      safeSave(STORAGE_KEYS.DAILY, { date: getTodayKey(), count: state.dailySolved });
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = type === 'success'
+        ? 'bg-emerald-600 text-white'
+        : type === 'error'
+          ? 'bg-rose-600 text-white'
+          : 'bg-slate-800 text-white';
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 ${colors}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 250);
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getQuestionFontClass() {
+      if (state.fontScale === 0) return 'text-sm sm:text-base';
+      if (state.fontScale === 2) return 'text-lg sm:text-xl';
+      return 'text-base sm:text-lg';
+    }
+
+    function getOptionFontClass() {
+      if (state.fontScale === 0) return 'text-xs sm:text-sm';
+      if (state.fontScale === 2) return 'text-base';
+      return 'text-sm';
+    }
+
+    function getQText(q) {
+      if (state.lang === 'hi' && q.q_hi && q.q_hi.trim()) return q.q_hi;
+      return q.q_en || q.q_hi || '';
+    }
+
+    function getQOptions(q) {
+      if (state.lang === 'hi' && Array.isArray(q.options_hi) && q.options_hi.length === 4) return q.options_hi;
+      return q.options_en || q.options_hi || ['', '', '', ''];
+    }
+
+    function getQExp(q) {
+      if (state.lang === 'hi' && q.exp_hi && q.exp_hi.trim()) return q.exp_hi;
+      return q.exp_en || q.exp_hi || 'No explanation available.';
+    }
+
+    function getFilteredQuestions() {
+      const term = state.searchQuery.trim().toLowerCase();
+      return state.questions.filter(q => {
+        const examMatch = state.selectedExam === 'All' || q.exam === state.selectedExam;
+        const subMatch = state.selectedSubject === 'All' || q.subject === state.selectedSubject;
+        if (!examMatch || !subMatch) return false;
+        if (!term) return true;
+        const hay = `${q.q_en} ${q.q_hi} ${q.subject} ${q.tag} ${q.exam}`.toLowerCase();
+        return hay.includes(term);
+      });
+    }
+
+    function getSubjectsForExam(exam) {
+      const set = new Set();
+      state.questions.forEach(q => {
+        if (exam === 'All' || q.exam === exam) set.add(q.subject);
+      });
+      return ['All', ...Array.from(set)];
+    }
+
+    function prepareQuestionOrder(list) {
+      const copy = [...list];
+      if (!state.shuffleQuestions) return copy;
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function toggleBookmark(qId) {
+      const idx = state.bookmarks.indexOf(qId);
+      if (idx >= 0) {
+        state.bookmarks.splice(idx, 1);
+        showToast('Removed from Saved Questions');
+      } else {
+        state.bookmarks.push(qId);
+        showToast('Saved for Revision', 'success');
+      }
+      safeSave(STORAGE_KEYS.BOOKMARKS, state.bookmarks);
+      updateHeaderBadges();
+      render();
+    }
+
+    function toggleFlagQuestion(qId) {
+      const idx = state.flagged.indexOf(qId);
+      if (idx >= 0) {
+        state.flagged.splice(idx, 1);
+        showToast('Flag removed');
+      } else {
+        state.flagged.push(qId);
+        showToast('Question flagged for review', 'info');
+      }
+      safeSave(STORAGE_KEYS.FLAGS, state.flagged);
+      render();
+    }
+
+    function updateHeaderBadges() {
+      document.getElementById('bookmark-count-badge').textContent = String(state.bookmarks.length);
+      document.getElementById('lang-toggle-label').textContent = state.lang === 'hi' ? 'हिंदी (HI)' : 'English (EN)';
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function stopMockTimer() {
+      if (state.mock.timerId) {
+        clearInterval(state.mock.timerId);
+        state.mock.timerId = null;
+      }
+    }
+
+    function startMockTimer() {
+      stopMockTimer();
+      state.mock.timerId = setInterval(() => {
+        if (state.view !== 'mock' || state.mock.paused) return;
+        state.mock.elapsedSeconds += 1;
+
+        const currentQ = state.mock.list[state.mock.index];
+        if (currentQ) {
+          state.mock.questionTime[currentQ.id] = (state.mock.questionTime[currentQ.id] || 0) + 1;
+          const qTimerEl = document.getElementById('current-q-timer');
+          if (qTimerEl) qTimerEl.textContent = formatTime(state.mock.questionTime[currentQ.id]);
+        }
+
+        if (state.mock.totalSeconds > 0) {
+          state.mock.remainingSeconds -= 1;
+          const timerEl = document.getElementById('live-timer-display');
+          if (timerEl) {
+            timerEl.textContent = formatTime(state.mock.remainingSeconds);
+            if (state.mock.remainingSeconds <= 60) {
+              timerEl.classList.add('text-rose-600');
+            }
+          }
+          if (state.mock.remainingSeconds <= 0) {
+            stopMockTimer();
+            showToast('Time up! Auto-submitting your test.', 'info');
+            finalizeMockTest();
+          }
+        } else {
+          const timerEl = document.getElementById('live-timer-display');
+          if (timerEl) timerEl.textContent = formatTime(state.mock.elapsedSeconds);
+        }
+      }, 1000);
+    }
+
+    function startAbhyasMode(onlyRevision = false) {
+      stopMockTimer();
+      const base = getFilteredQuestions();
+      const pool = onlyRevision ? base.filter(q => state.abhyasStatus[q.id] === 'revision') : base;
+      const list = prepareQuestionOrder(pool);
+      if (list.length === 0) {
+        showToast(onlyRevision ? 'No questions marked for revision yet.' : 'No questions match this filter.', 'info');
+        return;
+      }
+      state.abhyas = {
+        list,
+        index: 0,
+        revealed: false,
+        showOptions: true,
+        onlyRevision
+      };
+      state.view = 'abhyas';
+      render();
+    }
+
+    function markAbhyasStatus(qId, status) {
+      state.abhyasStatus[qId] = status;
+      safeSave(STORAGE_KEYS.ABHYAS, state.abhyasStatus);
+      incrementDailySolved(1);
+      showToast(status === 'mastered' ? 'Marked as Mastered (याद हो गया)!' : 'Added to Revision List (दोहराएं)', status === 'mastered' ? 'success' : 'info');
+      if (state.abhyas.index < state.abhyas.list.length - 1) {
+        state.abhyas.index += 1;
+        state.abhyas.revealed = false;
+      }
+      render();
+    }
+
+    function startPracticeMode(customList = null) {
+      stopMockTimer();
+      const base = customList || getFilteredQuestions();
+      const list = customList ? [...customList] : prepareQuestionOrder(base);
+      if (list.length === 0) {
+        showToast('No questions match this filter.', 'error');
+        return;
+      }
+      state.practice = {
+        list,
+        index: 0,
+        answers: {},
+        showJumpGrid: false
+      };
+      state.view = 'practice';
+      render();
+    }
+
+    function openMockInstructions(customList = null, customTitle = null) {
+      stopMockTimer();
+      const base = customList || getFilteredQuestions();
+      const list = customList ? [...customList] : prepareQuestionOrder(base);
+      if (list.length === 0) {
+        showToast('No questions match this filter.', 'error');
+        return;
+      }
+      const titleParts = [];
+      titleParts.push(state.selectedExam === 'All' ? 'All Exams' : state.selectedExam);
+      if (state.selectedSubject !== 'All') titleParts.push(state.selectedSubject);
+      state.pendingMockList = list;
+      state.pendingMockTitle = customTitle || `${titleParts.join(' • ')} CBT Mock`;
+      state.view = 'instructions';
+      render();
+    }
+
+    function launchMockFromInstructions() {
+      const list = state.pendingMockList || getFilteredQuestions();
+      if (!list || list.length === 0) {
+        state.view = 'home';
+        render();
+        return;
+      }
+      const totalSec = state.mockDurationMin > 0 ? state.mockDurationMin * 60 : 0;
+      state.mock = {
+        title: state.pendingMockTitle || 'PYQ CBT Mock',
+        list,
+        index: 0,
+        activeSection: 'All',
+        answers: {},
+        marked: {},
+        visited: { [list[0].id]: true },
+        questionTime: {},
+        negative: state.mockNegative,
+        totalSeconds: totalSec,
+        remainingSeconds: totalSec,
+        elapsedSeconds: 0,
+        paused: false,
+        timerId: null,
+        mobilePaletteOpen: false
+      };
+      state.view = 'mock';
+      startMockTimer();
+      render();
+    }
+
+    function openSubmitModal() {
+      const total = state.mock.list.length;
+      const answered = Object.keys(state.mock.answers).length;
+      const marked = Object.values(state.mock.marked).filter(Boolean).length;
+      const skipped = total - answered;
+      const grid = document.getElementById('submit-summary-grid');
+      grid.innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
+          <div class="text-lg font-extrabold text-slate-900">${total}</div>
+          <div class="text-[11px] text-slate-500 font-medium">Total Questions</div>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
+          <div class="text-lg font-extrabold text-emerald-700">${answered}</div>
+          <div class="text-[11px] text-emerald-700 font-medium">Answered</div>
+        </div>
+        <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-center">
+          <div class="text-lg font-extrabold text-rose-700">${skipped}</div>
+          <div class="text-[11px] text-rose-700 font-medium">Unanswered</div>
+        </div>
+        <div class="p-3 rounded-xl bg-purple-50 border border-purple-200 text-center">
+          <div class="text-lg font-extrabold text-purple-700">${marked}</div>
+          <div class="text-[11px] text-purple-700 font-medium">Marked for Review</div>
+        </div>
+      `;
+      document.getElementById('submit-modal').classList.remove('hidden');
+    }
+
+    function closeSubmitModal() {
+      document.getElementById('submit-modal').classList.add('hidden');
+    }
+
+    function finalizeMockTest() {
+      closeSubmitModal();
+      stopMockTimer();
+      const { list, answers, questionTime, negative, elapsedSeconds, title } = state.mock;
+      let correct = 0;
+      let wrong = 0;
+      let skipped = 0;
+      const subjectMap = {};
+
+      list.forEach(q => {
+        if (!subjectMap[q.subject]) subjectMap[q.subject] = { total: 0, attempted: 0, correct: 0, wrong: 0 };
+        subjectMap[q.subject].total += 1;
+        const ans = answers[q.id];
+        if (ans === undefined) {
+          skipped += 1;
+        } else if (ans === q.correct) {
+          correct += 1;
+          subjectMap[q.subject].attempted += 1;
+          subjectMap[q.subject].correct += 1;
+        } else {
+          wrong += 1;
+          subjectMap[q.subject].attempted += 1;
+          subjectMap[q.subject].wrong += 1;
+        }
+      });
+
+      const attempted = correct + wrong;
+      if (attempted > 0) incrementDailySolved(attempted);
+      const rawScore = correct - (wrong * negative);
+      const score = Math.round(rawScore * 100) / 100;
+      const accuracy = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
+      const avgTimeSec = list.length > 0 ? Math.round(elapsedSeconds / list.length) : 0;
+
+      const summary = {
+        id: 'att-' + Date.now(),
+        title,
+        date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        total: list.length,
+        attempted,
+        skipped,
+        correct,
+        wrong,
+        score,
+        maxScore: list.length,
+        negative,
+        accuracy,
+        timeTaken: elapsedSeconds,
+        avgTimeSec,
+        subjectMap,
+        questionTime: { ...questionTime },
+        list: [...list],
+        answers: { ...answers }
+      };
+
+      state.history.unshift({
+        id: summary.id,
+        title: summary.title,
+        date: summary.date,
+        score: summary.score,
+        maxScore: summary.maxScore,
+        accuracy: summary.accuracy,
+        timeTaken: summary.timeTaken
+      });
+      if (state.history.length > 10) state.history = state.history.slice(0, 10);
+      safeSave(STORAGE_KEYS.HISTORY, state.history);
+
+      state.result = { summary, filter: 'all' };
+      state.view = 'result';
+      render();
+    }
+
+    // ==================== VIEWS ====================
+
+    function renderHome() {
+      const exams = [
+        { id: 'All', label: 'All Exams', sub: 'Combined PYQs', icon: 'layers' },
+        { id: 'RPSC', label: 'RPSC', sub: 'RAS, EO/RO, 2nd Gr.', icon: 'landmark' },
+        { id: 'Railway', label: 'Railway (RRB)', sub: 'NTPC, Group D, ALP', icon: 'train-front' },
+        { id: 'SSC', label: 'SSC', sub: 'CGL, CHSL, MTS', icon: 'award' },
+        { id: 'Other', label: 'Other Exams', sub: 'CET, Banking, PCS', icon: 'graduation-cap' }
+      ];
+
+      const filtered = getFilteredQuestions();
+      const subjects = getSubjectsForExam(state.selectedExam);
+
+      const examCardsHtml = exams.map(ex => {
+        const count = ex.id === 'All'
+          ? state.questions.length
+          : state.questions.filter(q => q.exam === ex.id).length;
+        const active = state.selectedExam === ex.id;
+        return `
+          <button type="button" data-exam-select="${ex.id}" class="text-left p-3.5 rounded-2xl border transition flex flex-col justify-between gap-2 ${active ? 'bg-teal-600 text-white border-teal-600 shadow-md' : 'bg-white text-slate-800 border-slate-200 hover:border-teal-300 hover:bg-teal-50/40'}">
+            <div class="flex items-center justify-between w-full">
+              <div class="w-8 h-8 rounded-xl flex items-center justify-center ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-teal-700'}">
+                <i data-lucide="${ex.icon}" class="w-4 h-4"></i>
+              </div>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}">${count} Qs</span>
+            </div>
+            <div>
+              <div class="font-bold text-sm leading-snug">${ex.label}</div>
+              <div class="text-[11px] ${active ? 'text-teal-100' : 'text-slate-500'}">${ex.sub}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const subjectPillsHtml = subjects.map(sub => {
+        const active = state.selectedSubject === sub;
+        return `
+          <button type="button" data-subject-select="${escapeHtml(sub)}" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition whitespace-nowrap ${active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'}">
+            ${escapeHtml(sub)}
+          </button>
+        `;
+      }).join('');
+
+      const historyHtml = state.history.length === 0
+        ? `<div class="text-xs text-slate-500 bg-slate-50 border border-dashed border-slate-200 rounded-xl p-4 text-center">No mock tests attempted yet. Launch a CBT Mock Test above to track your score, time, and accuracy here.</div>`
+        : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${state.history.slice(0, 6).map(h => `
+              <div class="bg-white border border-slate-200 rounded-xl p-3.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(h.title)}</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(h.date)} • ${formatTime(h.timeTaken)}</div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-sm font-extrabold text-teal-700">${h.score}/${h.maxScore}</div>
+                  <div class="text-[10px] font-semibold text-slate-500">${h.accuracy}% Acc.</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>`;
+
+      return `
+        <div class="space-y-6">
+          <!-- Hero Banner -->
+          <section class="bg-gradient-to-r from-teal-700 via-teal-600 to-cyan-600 rounded-2xl p-5 sm:p-6 text-white shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-semibold mb-2">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                  <span>Smart PYQ Practice &amp; CBT Exam Platform</span>
+                </div>
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Master Previous Year Questions — Exam Ready</h1>
+                <p class="text-xs sm:text-sm text-teal-50 mt-1 max-w-xl">Practice topic-wise with instant bilingual solutions or take full CBT mock tests with section tabs, per-question timer, negative marking, and smart re-attempts.</p>
+              </div>
+              <div class="grid grid-cols-3 gap-3 bg-white/10 rounded-xl px-4 py-3 border border-white/15 shrink-0">
+                <div class="text-center pr-2 border-r border-white/20">
+                  <div class="text-xl font-extrabold">${state.questions.length}</div>
+                  <div class="text-[10px] uppercase tracking-wider text-teal-100">PYQ Bank</div>
+                </div>
+                <div class="text-center pr-2 border-r border-white/20">
+                  <div class="text-xl font-extrabold">${state.dailySolved}</div>
+                  <div class="text-[10px] uppercase tracking-wider text-teal-100">Today</div>
+                </div>
+                <div class="text-center">
+                  <div class="text-xl font-extrabold">${state.bookmarks.length}</div>
+                  <div class="text-[10px] uppercase tracking-wider text-teal-100">Saved</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Exam Category Selector -->
+          <section>
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">1. Select Exam Category</h2>
+              <span class="text-xs font-semibold text-teal-700">${filtered.length} matching questions</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              ${examCardsHtml}
+            </div>
+          </section>
+
+          <!-- Subject Filter + Search + Shuffle -->
+          <section class="space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">2. Filter by Subject or Keyword</h2>
+              <div class="flex items-center gap-2">
+                <div class="relative flex-1 sm:w-64">
+                  <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input id="pyq-search-input" type="text" value="${escapeHtml(state.searchQuery)}" placeholder="Search topic, year, keyword..." class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+                </div>
+                <button id="toggle-shuffle-btn" type="button" class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition shrink-0 ${state.shuffleQuestions ? 'bg-teal-50 border-teal-500 text-teal-700' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}" title="Shuffle Question Order">
+                  <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+                  <span class="hidden sm:inline">${state.shuffleQuestions ? 'Shuffled' : 'Shuffle'}</span>
+                </button>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+              ${subjectPillsHtml}
+            </div>
+          </section>
+
+          <!-- Mode Selection Cards -->
+          <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Practice Mode Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2.5 mb-2">
+                  <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                    <i data-lucide="zap" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-base font-bold text-slate-900">Practice Mode (Instant Solution)</h3>
+                    <p class="text-xs text-slate-500">Learn at your own pace with immediate explanations</p>
+                  </div>
+                </div>
+                <ul class="text-xs text-slate-600 space-y-1.5 mt-3">
+                  <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> Instant Green/Red answer check &amp; bilingual explanation</li>
+                  <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> Save tricky PYQs to Bookmarks or Flag errors</li>
+                  <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> Selected pool: <strong class="text-slate-900">${filtered.length} Questions</strong></li>
+                </ul>
+              </div>
+              <button id="start-practice-btn" type="button" ${filtered.length === 0 ? 'disabled' : ''} class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white text-sm font-bold flex items-center justify-center gap-2 transition">
+                <span>Start Practice (${filtered.length} Qs)</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Abhyas Mode Card -->
+            <div class="bg-white rounded-2xl border-2 border-indigo-500/30 p-5 shadow-xs flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2.5 mb-2">
+                  <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+                    <i data-lucide="repeat" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-base font-bold text-slate-900">Abhyas Mode (अभ्यास मोड)</h3>
+                    <p class="text-xs text-slate-500">Rapid revision, active recall &amp; spaced repetition</p>
+                  </div>
+                </div>
+                <ul class="text-xs text-slate-600 space-y-1.5 mt-3">
+                  <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-indigo-600"></i> Hide/Show options for true active recall</li>
+                  <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-indigo-600"></i> One-tap reveal answer &amp; full explanation</li>
+                  <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-indigo-600"></i> Tag <strong class="text-emerald-700">Mastered</strong> or <strong class="text-amber-700">Need Revision</strong> (${filtered.filter(q => state.abhyasStatus[q.id] === 'revision').length} due)</li>
+                </ul>
+              </div>
+              <div class="flex gap-2">
+                <button id="start-abhyas-btn" type="button" ${filtered.length === 0 ? 'disabled' : ''} class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+                  <span>Start Abhyas (${filtered.length})</span>
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </button>
+                ${filtered.filter(q => state.abhyasStatus[q.id] === 'revision').length > 0 ? `
+                  <button id="start-abhyas-rev-btn" type="button" class="px-3 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition" title="Practice only Need Revision questions">
+                    Revise (${filtered.filter(q => state.abhyasStatus[q.id] === 'revision').length})
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- CBT Mock Test Card -->
+            <div class="bg-white rounded-2xl border-2 border-teal-500/40 p-5 shadow-xs flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2.5 mb-2">
+                  <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center">
+                    <i data-lucide="timer" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-base font-bold text-slate-900">Full CBT Mock Test</h3>
+                    <p class="text-xs text-slate-500">Exam instructions, section tabs, per-question timer &amp; palette</p>
+                  </div>
+                </div>
+
+                <!-- CBT Setup Controls -->
+                <div class="grid grid-cols-2 gap-3 mt-3">
+                  <div>
+                    <label for="setup-timer" class="block text-[11px] font-semibold text-slate-600 mb-1">Timer Duration</label>
+                    <select id="setup-timer" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                      <option value="10" ${state.mockDurationMin === 10 ? 'selected' : ''}>10 Minutes</option>
+                      <option value="15" ${state.mockDurationMin === 15 ? 'selected' : ''}>15 Minutes</option>
+                      <option value="30" ${state.mockDurationMin === 30 ? 'selected' : ''}>30 Minutes</option>
+                      <option value="0" ${state.mockDurationMin === 0 ? 'selected' : ''}>No Time Limit</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="setup-negative" class="block text-[11px] font-semibold text-slate-600 mb-1">Negative Marking</label>
+                    <select id="setup-negative" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                      <option value="0" ${state.mockNegative === 0 ? 'selected' : ''}>No Negative (0)</option>
+                      <option value="0.25" ${state.mockNegative === 0.25 ? 'selected' : ''}>-0.25 (SSC / 1/4)</option>
+                      <option value="0.33" ${state.mockNegative === 0.33 ? 'selected' : ''}>-0.33 (RPSC / Rail 1/3)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <button id="start-mock-btn" type="button" ${filtered.length === 0 ? 'disabled' : ''} class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-40 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition">
+                <span>Launch CBT Mock (${filtered.length} Qs)</span>
+                <i data-lucide="play" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </section>
+
+          <!-- Recent Attempt History -->
+          <section>
+            <div class="flex items-center justify-between mb-2.5">
+              <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Recent Mock Attempts</h2>
+              ${state.flagged.length > 0 ? `<span class="text-[11px] font-semibold text-rose-600">${state.flagged.length} Flagged Q(s)</span>` : ''}
+            </div>
+            ${historyHtml}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderInstructions() {
+      const list = state.pendingMockList || [];
+      const subjects = Array.from(new Set(list.map(q => q.subject)));
+      return `
+        <div class="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-teal-300 font-bold">CBT Exam Instructions</div>
+              <h2 class="text-lg font-extrabold mt-0.5">${escapeHtml(state.pendingMockTitle)}</h2>
+            </div>
+            <button id="inst-back-btn" type="button" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold">Back</button>
+          </div>
+
+          <div class="p-6 space-y-5">
+            <div class="grid grid-cols-3 gap-3">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                <div class="text-lg font-extrabold text-slate-900">${list.length}</div>
+                <div class="text-[11px] text-slate-500 font-semibold">Questions</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                <div class="text-lg font-extrabold text-teal-700">${state.mockDurationMin > 0 ? state.mockDurationMin + ' Min' : 'No Limit'}</div>
+                <div class="text-[11px] text-slate-500 font-semibold">Duration</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                <div class="text-lg font-extrabold text-rose-600">+1 / ${state.mockNegative > 0 ? '-' + state.mockNegative : '0'}</div>
+                <div class="text-[11px] text-slate-500 font-semibold">Marking Scheme</div>
+              </div>
+            </div>
+
+            <div class="space-y-2 text-xs sm:text-sm text-slate-700">
+              <div class="font-bold text-slate-900">General Guidelines:</div>
+              <ul class="list-disc pl-5 space-y-1.5 text-xs text-slate-600">
+                <li>Sections included: <strong class="text-slate-800">${escapeHtml(subjects.join(', '))}</strong>.</li>
+                <li>Time spent on each individual question is tracked automatically for your post-test analysis.</li>
+                <li>You can switch between <strong>Hindi</strong> and <strong>English</strong> anytime using the top language button.</li>
+                <li>Use <strong>Mark for Review</strong> to revisit doubtful questions before final submission.</li>
+              </ul>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
+              <div class="text-xs font-bold text-slate-800">Question Palette Legend</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-[11px] font-semibold text-slate-700">
+                <div class="flex items-center gap-2"><span class="w-5 h-5 rounded bg-emerald-600 text-white flex items-center justify-center text-[10px]">1</span> Answered</div>
+                <div class="flex items-center gap-2"><span class="w-5 h-5 rounded bg-rose-100 border border-rose-300 text-rose-800 flex items-center justify-center text-[10px]">2</span> Not Answered</div>
+                <div class="flex items-center gap-2"><span class="w-5 h-5 rounded bg-purple-600 text-white flex items-center justify-center text-[10px]">3</span> Marked Review</div>
+                <div class="flex items-center gap-2"><span class="w-5 h-5 rounded bg-slate-100 border border-slate-300 text-slate-600 flex items-center justify-center text-[10px]">4</span> Not Visited</div>
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-100">
+              <div class="text-xs text-slate-500">Default Medium: <strong class="text-slate-800">${state.lang === 'hi' ? 'Hindi (हिंदी)' : 'English'}</strong></div>
+              <button id="inst-begin-btn" type="button" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-sm flex items-center justify-center gap-2">
+                <span>I am Ready to Begin</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAbhyas() {
+      const a = state.abhyas;
+      const q = a.list[a.index];
+      const opts = getQOptions(q);
+      const labels = ['A', 'B', 'C', 'D'];
+      const isBookmarked = state.bookmarks.includes(q.id);
+      const isFlagged = state.flagged.includes(q.id);
+      const currentStatus = state.abhyasStatus[q.id] || '';
+
+      const masteredCount = a.list.filter(item => state.abhyasStatus[item.id] === 'mastered').length;
+      const revisionCount = a.list.filter(item => state.abhyasStatus[item.id] === 'revision').length;
+      const pct = a.list.length > 0 ? Math.round(((a.index + 1) / a.list.length) * 100) : 0;
+
+      return `
+        <div class="max-w-3xl mx-auto space-y-4">
+          <!-- Abhyas Top Bar -->
+          <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-xs">
+            <button id="abhyas-back-btn" type="button" class="text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span>Dashboard</span>
+            </button>
+            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              <span class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 font-bold">Abhyas ${a.index + 1} / ${a.list.length}</span>
+              <span class="px-2 py-1 rounded-full bg-emerald-50 text-emerald-700">Mastered: ${masteredCount}</span>
+              <span class="px-2 py-1 rounded-full bg-amber-50 text-amber-800">Revision: ${revisionCount}</span>
+              <button id="abhyas-toggle-opts-btn" type="button" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700">
+                ${a.showOptions ? 'Hide Options (Recall)' : 'Show Options'}
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full bg-indigo-600 transition-all" style="width: ${pct}%"></div>
+          </div>
+
+          <!-- Abhyas Flash Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold">${escapeHtml(q.exam)}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-semibold">${escapeHtml(q.subject)}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">${escapeHtml(q.tag)}</span>
+                ${currentStatus === 'mastered' ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Mastered ✓</span>' : ''}
+                ${currentStatus === 'revision' ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">Need Revision</span>' : ''}
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-flag-toggle="${q.id}" class="p-2 rounded-lg border transition ${isFlagged ? 'bg-rose-50 border-rose-300 text-rose-600' : 'border-slate-200 text-slate-400 hover:text-rose-500'}" title="Report / Flag">
+                  <i data-lucide="flag" class="w-4 h-4"></i>
+                </button>
+                <button type="button" data-bookmark-toggle="${q.id}" class="p-2 rounded-lg border transition ${isBookmarked ? 'bg-amber-50 border-amber-300 text-amber-600' : 'border-slate-200 text-slate-400 hover:text-amber-500'}" title="Bookmark">
+                  <i data-lucide="bookmark" class="w-4 h-4 ${isBookmarked ? 'fill-amber-500' : ''}"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="${getQuestionFontClass()} font-semibold text-slate-900 leading-relaxed ${state.lang === 'hi' ? 'hindi-text' : ''}">
+              <span class="text-indigo-600 font-bold mr-1.5">Q${a.index + 1}.</span>${escapeHtml(getQText(q))}
+            </div>
+
+            ${a.showOptions ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${opts.map((optText, i) => {
+                  const highlight = a.revealed && i === q.correct
+                    ? 'border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500 font-semibold'
+                    : 'border-slate-200 bg-slate-50/70 text-slate-700';
+                  return `
+                    <div class="p-3 rounded-xl border text-left flex items-start gap-2.5 ${highlight}">
+                      <span class="w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 ${a.revealed && i === q.correct ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-700'}">${labels[i]}</span>
+                      <span class="${getOptionFontClass()} ${state.lang === 'hi' ? 'hindi-text' : ''}">${escapeHtml(optText)}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : `
+              <div class="rounded-xl border border-dashed border-indigo-200 bg-indigo-50/40 p-3.5 text-xs text-indigo-800 font-medium">
+                Active Recall Mode: Think of the answer in your head first, then tap "Show Answer &amp; Explanation" below.
+              </div>
+            `}
+
+            ${!a.revealed ? `
+              <button id="abhyas-reveal-btn" type="button" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm flex items-center justify-center gap-2 transition">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+                <span>Show Answer &amp; Explanation (उत्तर देखें)</span>
+              </button>
+            ` : `
+              <div class="rounded-xl p-4 border bg-emerald-50/70 border-emerald-200 space-y-2">
+                <div class="text-xs font-bold text-emerald-900">
+                  Correct Answer: ${labels[q.correct]}. ${escapeHtml(opts[q.correct])}
+                </div>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed ${state.lang === 'hi' ? 'hindi-text' : ''}">${escapeHtml(getQExp(q))}</p>
+              </div>
+              <div class="grid grid-cols-2 gap-3 pt-1">
+                <button id="abhyas-need-rev-btn" type="button" class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+                  <span>Need Revision (दोहराएं)</span>
+                </button>
+                <button id="abhyas-mastered-btn" type="button" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                  <span>Mastered (याद हो गया)</span>
+                </button>
+              </div>
+            `}
+
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <button id="abhyas-prev-btn" type="button" ${a.index === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 flex items-center gap-1.5">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                <span>Previous</span>
+              </button>
+              <button id="abhyas-reset-btn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-rose-600">
+                Reset Progress
+              </button>
+              <button id="abhyas-next-btn" type="button" ${a.index === a.list.length - 1 ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold disabled:opacity-40 flex items-center gap-1.5">
+                <span>Skip / Next</span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPractice() {
+      const { list, index, answers, showJumpGrid } = state.practice;
+      const q = list[index];
+      const selected = answers[q.id];
+      const isAnswered = selected !== undefined;
+      const isBookmarked = state.bookmarks.includes(q.id);
+      const isFlagged = state.flagged.includes(q.id);
+      const opts = getQOptions(q);
+      const labels = ['A', 'B', 'C', 'D'];
+
+      const solvedCount = Object.keys(answers).length;
+      let correctCount = 0;
+      list.forEach(item => {
+        if (answers[item.id] === item.correct) correctCount += 1;
+      });
+      const acc = solvedCount > 0 ? Math.round((correctCount / solvedCount) * 100) : 0;
+
+      const optionsHtml = opts.map((optText, i) => {
+        let cls = 'border-slate-200 bg-white hover:border-teal-400 hover:bg-teal-50/40 text-slate-800';
+        let badgeCls = 'bg-slate-100 text-slate-700';
+        let statusIcon = '';
+
+        if (isAnswered) {
+          if (i === q.correct) {
+            cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500';
+            badgeCls = 'bg-emerald-600 text-white';
+            statusIcon = '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>';
+          } else if (i === selected && i !== q.correct) {
+            cls = 'border-rose-500 bg-rose-50 text-rose-950 ring-1 ring-rose-500';
+            badgeCls = 'bg-rose-600 text-white';
+            statusIcon = '<i data-lucide="x-circle" class="w-4 h-4 text-rose-600 shrink-0"></i>';
+          } else {
+            cls = 'border-slate-200 bg-slate-50/60 text-slate-500 opacity-80';
+          }
+        }
+
+        return `
+          <button type="button" data-practice-opt="${i}" ${isAnswered ? 'disabled' : ''} class="w-full text-left p-3.5 rounded-xl border transition flex items-center justify-between gap-3 ${cls}">
+            <div class="flex items-start gap-3">
+              <span class="w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${badgeCls}">${labels[i]}</span>
+              <span class="${getOptionFontClass()} font-medium ${state.lang === 'hi' ? 'hindi-text' : ''}">${escapeHtml(optText)}</span>
+            </div>
+            ${statusIcon}
+          </button>
+        `;
+      }).join('');
+
+      const jumpGridHtml = showJumpGrid ? `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="text-xs font-bold text-slate-700 mb-2.5">Jump to Question</div>
+          <div class="flex flex-wrap gap-2">
+            ${list.map((item, idx) => {
+              const a = answers[item.id];
+              let btnCls = 'bg-slate-100 text-slate-700 border-slate-200';
+              if (a !== undefined) {
+                btnCls = a === item.correct ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-600 text-white border-rose-600';
+              }
+              if (idx === index) btnCls += ' ring-2 ring-offset-1 ring-slate-900';
+              return `<button type="button" data-practice-jump="${idx}" class="w-9 h-9 rounded-lg border text-xs font-bold ${btnCls}">${idx + 1}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      return `
+        <div class="max-w-3xl mx-auto space-y-4">
+          <!-- Practice Top Bar -->
+          <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-xs">
+            <button id="practice-back-btn" type="button" class="text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span>Dashboard</span>
+            </button>
+            <div class="flex items-center gap-3 text-xs font-semibold">
+              <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Q ${index + 1} / ${list.length}</span>
+              <span class="text-emerald-700">Correct: ${correctCount}/${solvedCount} (${acc}%)</span>
+              <button id="toggle-jump-grid-btn" type="button" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 flex items-center gap-1">
+                <i data-lucide="grid-2x2" class="w-3.5 h-3.5"></i>
+                <span class="hidden sm:inline">Grid</span>
+              </button>
+            </div>
+          </div>
+
+          ${jumpGridHtml}
+
+          <!-- Question Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200 text-[11px] font-bold">${escapeHtml(q.exam)}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-semibold">${escapeHtml(q.subject)}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">${escapeHtml(q.tag)}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-flag-toggle="${q.id}" class="p-2 rounded-lg border transition ${isFlagged ? 'bg-rose-50 border-rose-300 text-rose-600' : 'border-slate-200 text-slate-400 hover:text-rose-500'}" title="Report / Flag Question">
+                  <i data-lucide="flag" class="w-4 h-4"></i>
+                </button>
+                <button type="button" data-bookmark-toggle="${q.id}" class="p-2 rounded-lg border transition ${isBookmarked ? 'bg-amber-50 border-amber-300 text-amber-600' : 'border-slate-200 text-slate-400 hover:text-amber-500'}" title="Bookmark Question">
+                  <i data-lucide="bookmark" class="w-4 h-4 ${isBookmarked ? 'fill-amber-500' : ''}"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="${getQuestionFontClass()} font-semibold text-slate-900 leading-relaxed ${state.lang === 'hi' ? 'hindi-text' : ''}">
+              <span class="text-teal-600 font-bold mr-1.5">Q${index + 1}.</span>${escapeHtml(getQText(q))}
+            </div>
+
+            <div class="space-y-2.5">
+              ${optionsHtml}
+            </div>
+
+            ${isAnswered ? `
+              <div class="rounded-xl p-4 border ${selected === q.correct ? 'bg-emerald-50/70 border-emerald-200' : 'bg-amber-50/70 border-amber-200'}">
+                <div class="flex items-center gap-2 text-xs font-bold ${selected === q.correct ? 'text-emerald-800' : 'text-amber-900'} mb-1">
+                  <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                  <span>${selected === q.correct ? 'Correct Answer!' : `Correct Option: ${labels[q.correct]}`} — Explanation</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed ${state.lang === 'hi' ? 'hindi-text' : ''}">${escapeHtml(getQExp(q))}</p>
+              </div>
+            ` : ''}
+
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <button id="practice-prev-btn" type="button" ${index === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 flex items-center gap-1.5">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                <span>Previous</span>
+              </button>
+              <button id="practice-reset-btn" type="button" ${!isAnswered ? 'disabled' : ''} class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-800 disabled:opacity-30">
+                Try Again
+              </button>
+              <button id="practice-next-btn" type="button" ${index === list.length - 1 ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold disabled:opacity-40 flex items-center gap-1.5">
+                <span>Next</span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMockTest() {
+      const m = state.mock;
+      const q = m.list[m.index];
+      const selected = m.answers[q.id];
+      const isMarked = Boolean(m.marked[q.id]);
+      const isBookmarked = state.bookmarks.includes(q.id);
+      const isFlagged = state.flagged.includes(q.id);
+      const opts = getQOptions(q);
+      const labels = ['A', 'B', 'C', 'D'];
+      const sections = ['All', ...Array.from(new Set(m.list.map(item => item.subject)))];
+
+      let answeredCount = 0;
+      let markedCount = 0;
+      let skippedVisitedCount = 0;
+      let notVisitedCount = 0;
+
+      m.list.forEach(item => {
+        const hasAns = m.answers[item.id] !== undefined;
+        const hasMark = Boolean(m.marked[item.id]);
+        const hasVisit = Boolean(m.visited[item.id]);
+        if (hasMark) markedCount += 1;
+        if (hasAns) answeredCount += 1;
+        else if (hasVisit) skippedVisitedCount += 1;
+        else notVisitedCount += 1;
+      });
+
+      const paletteButtonsHtml = m.list.map((item, idx) => {
+        if (m.activeSection !== 'All' && item.subject !== m.activeSection) return '';
+        const hasAns = m.answers[item.id] !== undefined;
+        const hasMark = Boolean(m.marked[item.id]);
+        const hasVisit = Boolean(m.visited[item.id]);
+
+        let cls = 'bg-slate-100 text-slate-600 border-slate-300';
+        if (hasMark) {
+          cls = 'bg-purple-600 text-white border-purple-600';
+        } else if (hasAns) {
+          cls = 'bg-emerald-600 text-white border-emerald-600';
+        } else if (hasVisit) {
+          cls = 'bg-rose-100 text-rose-800 border-rose-300';
+        }
+
+        const currentRing = idx === m.index ? 'ring-2 ring-offset-1 ring-slate-900' : '';
+        return `
+          <button type="button" data-mock-jump="${idx}" class="palette-btn relative w-9 h-9 rounded-lg border text-xs font-bold flex items-center justify-center ${cls} ${currentRing}">
+            ${idx + 1}
+            ${hasMark && hasAns ? '<span class="absolute -bottom-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-white"></span>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      const paletteContent = `
+        <div class="space-y-4">
+          <div class="grid grid-cols-2 gap-2 text-[11px] font-semibold">
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-600 shrink-0"></span><span>Answered (${answeredCount})</span></div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-200 border border-rose-400 shrink-0"></span><span>Skipped (${skippedVisitedCount})</span></div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-purple-600 shrink-0"></span><span>Review (${markedCount})</span></div>
+            <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-200 border border-slate-300 shrink-0"></span><span>Not Visited (${notVisitedCount})</span></div>
+          </div>
+          <div class="border-t border-slate-200 pt-3">
+            <div class="text-xs font-bold text-slate-700 mb-2.5">Question Palette (${m.activeSection})</div>
+            <div class="grid grid-cols-5 gap-2">
+              ${paletteButtonsHtml}
+            </div>
+          </div>
+          <button id="palette-submit-btn" type="button" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition">
+            Submit Test
+          </button>
+        </div>
+      `;
+
+      const timerText = m.totalSeconds > 0 ? formatTime(m.remainingSeconds) : formatTime(m.elapsedSeconds);
+      const qSec = m.questionTime[q.id] || 0;
+
+      return `
+        <div class="space-y-3.5">
+          <!-- Mock CBT Header Bar -->
+          <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="px-2 py-0.5 rounded bg-teal-600 text-white text-[10px] font-bold uppercase">CBT</span>
+              <h2 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(m.title)}</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200">
+                <i data-lucide="clock" class="w-4 h-4 text-teal-700"></i>
+                <span id="live-timer-display" class="font-mono text-sm font-extrabold text-slate-900">${timerText}</span>
+              </div>
+              <button id="mock-pause-btn" type="button" class="px-2.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1">
+                <i data-lucide="${m.paused ? 'play' : 'pause'}" class="w-3.5 h-3.5"></i>
+                <span class="hidden sm:inline">${m.paused ? 'Resume' : 'Pause'}</span>
+              </button>
+              <button id="mobile-palette-open-btn" type="button" class="lg:hidden px-2.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1">
+                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                <span>Palette</span>
+              </button>
+              <button id="header-submit-btn" type="button" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm">
+                Submit
+              </button>
+            </div>
+          </div>
+
+          <!-- Section Tabs -->
+          ${sections.length > 2 ? `
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+              ${sections.map(sec => {
+                const active = m.activeSection === sec;
+                return `<button type="button" data-mock-section="${escapeHtml(sec)}" class="px-3 py-1.5 rounded-xl text-xs font-semibold border whitespace-nowrap transition ${active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'}">${escapeHtml(sec)}</button>`;
+              }).join('')}
+            </div>
+          ` : ''}
+
+          ${m.paused ? `
+            <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3 shadow-xs">
+              <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
+                <i data-lucide="pause-circle" class="w-6 h-6"></i>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900">Test Paused</h3>
+              <p class="text-xs text-slate-500">Your exam timer is paused. Click Resume when you are ready to continue.</p>
+              <button id="resume-overlay-btn" type="button" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold">Resume Test</button>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+              <!-- Question Panel -->
+              <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-sm font-extrabold text-slate-900">Question ${m.index + 1} of ${m.list.length}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">${escapeHtml(q.tag)}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-mono font-semibold flex items-center gap-1">
+                      <i data-lucide="stopwatch" class="w-3 h-3"></i>
+                      <span id="current-q-timer">${formatTime(qSec)}</span>
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[11px] font-bold">+1</span>
+                    <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 text-[11px] font-bold">${m.negative > 0 ? '-' + m.negative : '0'}</span>
+                    <button type="button" data-flag-toggle="${q.id}" class="p-1.5 rounded-lg border ${isFlagged ? 'bg-rose-50 border-rose-300 text-rose-600' : 'border-slate-200 text-slate-400 hover:text-rose-500'}" title="Report / Flag">
+                      <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button type="button" data-bookmark-toggle="${q.id}" class="p-1.5 rounded-lg border ${isBookmarked ? 'bg-amber-50 border-amber-300 text-amber-600' : 'border-slate-200 text-slate-400 hover:text-amber-500'}" title="Bookmark">
+                      <i data-lucide="bookmark" class="w-3.5 h-3.5 ${isBookmarked ? 'fill-amber-500' : ''}"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="${getQuestionFontClass()} font-semibold text-slate-900 leading-relaxed ${state.lang === 'hi' ? 'hindi-text' : ''}">
+                  ${escapeHtml(getQText(q))}
+                </div>
+
+                <div class="space-y-2.5">
+                  ${opts.map((optText, i) => {
+                    const isSelected = selected === i;
+                    return `
+                      <button type="button" data-mock-opt="${i}" class="w-full text-left p-3.5 rounded-xl border transition flex items-start gap-3 ${isSelected ? 'border-teal-600 bg-teal-50/70 ring-1 ring-teal-600 text-slate-900' : 'border-slate-200 bg-white hover:border-teal-300 hover:bg-slate-50 text-slate-800'}">
+                        <span class="w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${isSelected ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-700'}">${labels[i]}</span>
+                        <span class="${getOptionFontClass()} font-medium ${state.lang === 'hi' ? 'hindi-text' : ''}">${escapeHtml(optText)}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                <!-- CBT Bottom Actions -->
+                <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <button id="mock-prev-btn" type="button" ${m.index === 0 ? 'disabled' : ''} class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40">
+                      Previous
+                    </button>
+                    <button id="mock-clear-btn" type="button" ${selected === undefined ? 'disabled' : ''} class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-40">
+                      Clear Response
+                    </button>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button id="mock-mark-btn" type="button" class="px-3 py-2 rounded-xl border text-xs font-bold transition ${isMarked ? 'bg-purple-600 text-white border-purple-600' : 'border-purple-300 bg-purple-50 text-purple-700 hover:bg-purple-100'}">
+                      ${isMarked ? 'Marked ✓' : 'Mark for Review'}
+                    </button>
+                    <button id="mock-next-btn" type="button" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm">
+                      ${m.index === m.list.length - 1 ? 'Save & Finish' : 'Save & Next'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Desktop Side Palette -->
+              <aside class="hidden lg:block lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs sticky top-20">
+                ${paletteContent}
+              </aside>
+            </div>
+          `}
+
+          <!-- Mobile Palette Drawer -->
+          ${m.mobilePaletteOpen ? `
+            <div class="fixed inset-0 z-40 lg:hidden bg-slate-900/50 flex justify-end">
+              <div class="w-80 max-w-full bg-white h-full p-5 overflow-y-auto shadow-xl flex flex-col gap-4">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                  <span class="text-sm font-bold text-slate-900">Question Palette</span>
+                  <button id="mobile-palette-close-btn" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                  </button>
+                </div>
+                ${paletteContent}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderResult() {
+      const s = state.result.summary;
+      const filter = state.result.filter;
+      const labels = ['A', 'B', 'C', 'D'];
+      const wrongOrSkippedCount = s.wrong + s.skipped;
+
+      const filteredReview = s.list.filter(q => {
+        const ans = s.answers[q.id];
+        if (filter === 'correct') return ans === q.correct;
+        if (filter === 'wrong') return ans !== undefined && ans !== q.correct;
+        if (filter === 'skipped') return ans === undefined;
+        return true;
+      });
+
+      const subjectBarsHtml = Object.entries(s.subjectMap).map(([sub, data]) => {
+        const pct = data.total > 0 ? Math.round((data.correct / data.total) * 100) : 0;
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-semibold">
+              <span class="text-slate-700">${escapeHtml(sub)}</span>
+              <span class="text-slate-600">${data.correct}/${data.total} Correct • ${data.attempted} Att. (${pct}%)</span>
+            </div>
+            <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div class="h-full rounded-full bg-teal-600 transition-all" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const reviewCardsHtml = filteredReview.length === 0
+        ? `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">No questions in this filter category.</div>`
+        : filteredReview.map((q) => {
+            const origIdx = s.list.findIndex(item => item.id === q.id);
+            const ans = s.answers[q.id];
+            const spent = s.questionTime[q.id] || 0;
+            const status = ans === undefined ? 'skipped' : (ans === q.correct ? 'correct' : 'wrong');
+            const badge = status === 'correct'
+              ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Correct</span>'
+              : status === 'wrong'
+                ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-bold">Wrong</span>'
+                : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">Skipped</span>';
+            const opts = getQOptions(q);
+
+            return `
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-extrabold text-slate-900">Q${origIdx + 1}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">${escapeHtml(q.tag)}</span>
+                    ${badge}
+                  </div>
+                  <div class="flex items-center gap-2 text-[11px] font-semibold text-slate-500">
+                    <span>${escapeHtml(q.subject)}</span>
+                    <span>•</span>
+                    <span class="font-mono text-indigo-700">Time: ${formatTime(spent)}</span>
+                  </div>
+                </div>
+                <div class="text-sm sm:text-base font-semibold text-slate-900 ${state.lang === 'hi' ? 'hindi-text' : ''}">${escapeHtml(getQText(q))}</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                  ${opts.map((optText, i) => {
+                    let cls = 'border-slate-200 bg-slate-50 text-slate-600';
+                    if (i === q.correct) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+                    else if (i === ans && i !== q.correct) cls = 'border-rose-500 bg-rose-50 text-rose-900 font-semibold';
+                    return `<div class="p-2.5 rounded-lg border ${cls} ${state.lang === 'hi' ? 'hindi-text' : ''}"><strong>${labels[i]}.</strong> ${escapeHtml(optText)}</div>`;
+                  }).join('')}
+                </div>
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700 leading-relaxed ${state.lang === 'hi' ? 'hindi-text' : ''}">
+                  <strong class="text-teal-800">Explanation:</strong> ${escapeHtml(getQExp(q))}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      return `
+        <div class="space-y-6">
+          <!-- Scorecard Banner -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+              <div>
+                <div class="text-xs font-bold text-teal-600 uppercase tracking-wide">Performance Analytics &amp; Scorecard</div>
+                <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">${escapeHtml(s.title)}</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Negative Marking: ${s.negative > 0 ? '-' + s.negative : 'None'} • Total Time: ${formatTime(s.timeTaken)} • Avg: ${s.avgTimeSec}s / Q</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                ${wrongOrSkippedCount > 0 ? `
+                  <button id="result-reattempt-weak-btn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm flex items-center gap-1.5">
+                    <i data-lucide="target" class="w-3.5 h-3.5"></i>
+                    <span>Re-attempt Wrong/Skipped (${wrongOrSkippedCount})</span>
+                  </button>
+                ` : ''}
+                <button id="result-reattempt-btn" type="button" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5">
+                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                  <span>Re-attempt Full</span>
+                </button>
+                <button id="result-home-btn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                  Dashboard
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-5">
+              <div class="p-3.5 rounded-xl bg-teal-50 border border-teal-200 text-center">
+                <div class="text-xl font-extrabold text-teal-800">${s.score}/${s.maxScore}</div>
+                <div class="text-[11px] font-semibold text-teal-700">Total Score</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                <div class="text-xl font-extrabold text-slate-900">${s.accuracy}%</div>
+                <div class="text-[11px] font-semibold text-slate-500">Accuracy</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
+                <div class="text-xl font-extrabold text-emerald-700">${s.correct}</div>
+                <div class="text-[11px] font-semibold text-emerald-700">Correct</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-center">
+                <div class="text-xl font-extrabold text-rose-700">${s.wrong}</div>
+                <div class="text-[11px] font-semibold text-rose-700">Wrong</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                <div class="text-xl font-extrabold text-slate-700">${s.skipped}</div>
+                <div class="text-[11px] font-semibold text-slate-500">Skipped</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-center">
+                <div class="text-xl font-extrabold text-indigo-700">${s.avgTimeSec}s</div>
+                <div class="text-[11px] font-semibold text-indigo-700">Avg / Q</div>
+              </div>
+            </div>
+
+            <div class="mt-5 pt-5 border-t border-slate-100">
+              <div class="text-xs font-bold text-slate-700 uppercase tracking-wide mb-3">Subject-wise Performance</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                ${subjectBarsHtml}
+              </div>
+            </div>
+          </section>
+
+          <!-- Answer Review -->
+          <section class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h3 class="text-base font-bold text-slate-900">Detailed Solutions &amp; Time Review</h3>
+              <div class="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-slate-200">
+                ${[
+                  { id: 'all', label: `All (${s.total})` },
+                  { id: 'correct', label: `Correct (${s.correct})` },
+                  { id: 'wrong', label: `Wrong (${s.wrong})` },
+                  { id: 'skipped', label: `Skipped (${s.skipped})` }
+                ].map(f => `
+                  <button type="button" data-result-filter="${f.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${filter === f.id ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'}">${f.label}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="space-y-3">
+              ${reviewCardsHtml}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderBookmarks() {
+      const savedList = state.questions.filter(q => state.bookmarks.includes(q.id));
+      const labels = ['A', 'B', 'C', 'D'];
+
+      return `
+        <div class="max-w-4xl mx-auto space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">Saved / Bookmarked PYQs (${savedList.length})</h2>
+              <p class="text-xs text-slate-500">Quick revision list of important questions you bookmarked.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              ${savedList.length > 0 ? `
+                <button id="practice-bookmarks-btn" type="button" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm">
+                  Practice Saved (${savedList.length})
+                </button>
+              ` : ''}
+              <button id="bookmarks-back-btn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                Dashboard
+              </button>
+            </div>
+          </div>
+
+          ${savedList.length === 0 ? `
+            <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+              <div class="w-12 h-12 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center mx-auto">
+                <i data-lucide="bookmark" class="w-6 h-6"></i>
+              </div>
+              <div class="text-sm font-bold text-slate-800">No bookmarked questions yet</div>
+              <p class="text-xs text-slate-500">Tap the bookmark icon during Practice or Mock Tests to save tricky PYQs here.</p>
+            </div>
+          ` : `
+            <div class="space-y-3">
+              ${savedList.map(q => {
+                const opts = getQOptions(q);
+                return `
+                  <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-xs">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 text-[11px] font-bold">${escapeHtml(q.exam)}</span>
+                        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-semibold">${escapeHtml(q.tag)}</span>
+                      </div>
+                      <button type="button" data-bookmark-toggle="${q.id}" class="text-xs font-semibold text-rose-600 hover:underline">Remove</button>
+                    </div>
+                    <div class="text-sm sm:text-base font-semibold text-slate-900 ${state.lang === 'hi' ? 'hindi-text' : ''}">${escapeHtml(getQText(q))}</div>
+                    <div class="text-xs font-bold text-emerald-700 ${state.lang === 'hi' ? 'hindi-text' : ''}">
+                      Answer: ${labels[q.correct]}. ${escapeHtml(opts[q.correct])}
+                    </div>
+                    <div class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 ${state.lang === 'hi' ? 'hindi-text' : ''}">
+                      ${escapeHtml(getQExp(q))}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // ==================== MAIN RENDER & EVENT BINDING ====================
+
+    function render() {
+      updateHeaderBadges();
+      const root = document.getElementById('app-root');
+      if (state.view === 'home') root.innerHTML = renderHome();
+      else if (state.view === 'instructions') root.innerHTML = renderInstructions();
+      else if (state.view === 'abhyas') root.innerHTML = renderAbhyas();
+      else if (state.view === 'practice') root.innerHTML = renderPractice();
+      else if (state.view === 'mock') root.innerHTML = renderMockTest();
+      else if (state.view === 'result') root.innerHTML = renderResult();
+      else if (state.view === 'bookmarks') root.innerHTML = renderBookmarks();
+
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+      bindDynamicEvents();
+    }
+
+    function bindDynamicEvents() {
+      // Home events
+      document.querySelectorAll('[data-exam-select]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedExam = btn.getAttribute('data-exam-select');
+          state.selectedSubject = 'All';
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-subject-select]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedSubject = btn.getAttribute('data-subject-select');
+          render();
+        });
+      });
+
+      const searchInput = document.getElementById('pyq-search-input');
+      if (searchInput) {
+        searchInput.addEventListener('input', e => {
+          const val = e.target.value;
+          const pos = e.target.selectionStart;
+          state.searchQuery = val;
+          render();
+          const newInput = document.getElementById('pyq-search-input');
+          if (newInput) {
+            newInput.focus();
+            newInput.setSelectionRange(pos, pos);
+          }
+        });
+      }
+
+      const shuffleBtn = document.getElementById('toggle-shuffle-btn');
+      if (shuffleBtn) {
+        shuffleBtn.addEventListener('click', () => {
+          state.shuffleQuestions = !state.shuffleQuestions;
+          showToast(state.shuffleQuestions ? 'Question shuffle enabled' : 'Question shuffle disabled');
+          render();
+        });
+      }
+
+      const timerSelect = document.getElementById('setup-timer');
+      if (timerSelect) {
+        timerSelect.addEventListener('change', e => {
+          state.mockDurationMin = Number(e.target.value);
+        });
+      }
+
+      const negSelect = document.getElementById('setup-negative');
+      if (negSelect) {
+        negSelect.addEventListener('change', e => {
+          state.mockNegative = Number(e.target.value);
+        });
+      }
+
+      const startPracticeBtn = document.getElementById('start-practice-btn');
+      if (startPracticeBtn) startPracticeBtn.addEventListener('click', () => startPracticeMode());
+
+      const startAbhyasBtn = document.getElementById('start-abhyas-btn');
+      if (startAbhyasBtn) startAbhyasBtn.addEventListener('click', () => startAbhyasMode(false));
+
+      const startAbhyasRevBtn = document.getElementById('start-abhyas-rev-btn');
+      if (startAbhyasRevBtn) startAbhyasRevBtn.addEventListener('click', () => startAbhyasMode(true));
+
+      const startMockBtn = document.getElementById('start-mock-btn');
+      if (startMockBtn) startMockBtn.addEventListener('click', () => openMockInstructions());
+
+      // Abhyas Mode events
+      const aBack = document.getElementById('abhyas-back-btn');
+      if (aBack) aBack.addEventListener('click', () => { state.view = 'home'; render(); });
+
+      const aToggleOpts = document.getElementById('abhyas-toggle-opts-btn');
+      if (aToggleOpts) aToggleOpts.addEventListener('click', () => {
+        state.abhyas.showOptions = !state.abhyas.showOptions;
+        render();
+      });
+
+      const aReveal = document.getElementById('abhyas-reveal-btn');
+      if (aReveal) aReveal.addEventListener('click', () => {
+        state.abhyas.revealed = true;
+        render();
+      });
+
+      const aNeedRev = document.getElementById('abhyas-need-rev-btn');
+      if (aNeedRev) aNeedRev.addEventListener('click', () => {
+        const q = state.abhyas.list[state.abhyas.index];
+        markAbhyasStatus(q.id, 'revision');
+      });
+
+      const aMastered = document.getElementById('abhyas-mastered-btn');
+      if (aMastered) aMastered.addEventListener('click', () => {
+        const q = state.abhyas.list[state.abhyas.index];
+        markAbhyasStatus(q.id, 'mastered');
+      });
+
+      const aPrev = document.getElementById('abhyas-prev-btn');
+      if (aPrev) aPrev.addEventListener('click', () => {
+        if (state.abhyas.index > 0) {
+          state.abhyas.index -= 1;
+          state.abhyas.revealed = false;
+          render();
+        }
+      });
+
+      const aNext = document.getElementById('abhyas-next-btn');
+      if (aNext) aNext.addEventListener('click', () => {
+        if (state.abhyas.index < state.abhyas.list.length - 1) {
+          state.abhyas.index += 1;
+          state.abhyas.revealed = false;
+          render();
+        }
+      });
+
+      const aReset = document.getElementById('abhyas-reset-btn');
+      if (aReset) aReset.addEventListener('click', () => {
+        state.abhyasStatus = {};
+        safeSave(STORAGE_KEYS.ABHYAS, state.abhyasStatus);
+        showToast('Abhyas revision progress reset');
+        render();
+      });
+
+      // Instructions events
+      const instBack = document.getElementById('inst-back-btn');
+      if (instBack) instBack.addEventListener('click', () => { state.view = 'home'; render(); });
+
+      const instBegin = document.getElementById('inst-begin-btn');
+      if (instBegin) instBegin.addEventListener('click', launchMockFromInstructions);
+
+      // Bookmark & Flag toggles anywhere
+      document.querySelectorAll('[data-bookmark-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => toggleBookmark(btn.getAttribute('data-bookmark-toggle')));
+      });
+
+      document.querySelectorAll('[data-flag-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => toggleFlagQuestion(btn.getAttribute('data-flag-toggle')));
+      });
+
+      // Practice events
+      const practiceBack = document.getElementById('practice-back-btn');
+      if (practiceBack) practiceBack.addEventListener('click', () => { state.view = 'home'; render(); });
+
+      const toggleJump = document.getElementById('toggle-jump-grid-btn');
+      if (toggleJump) toggleJump.addEventListener('click', () => {
+        state.practice.showJumpGrid = !state.practice.showJumpGrid;
+        render();
+      });
+
+      document.querySelectorAll('[data-practice-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.practice.index = Number(btn.getAttribute('data-practice-jump'));
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-practice-opt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const q = state.practice.list[state.practice.index];
+          if (state.practice.answers[q.id] === undefined) {
+            incrementDailySolved(1);
+          }
+          state.practice.answers[q.id] = Number(btn.getAttribute('data-practice-opt'));
+          render();
+        });
+      });
+
+      const pPrev = document.getElementById('practice-prev-btn');
+      if (pPrev) pPrev.addEventListener('click', () => {
+        if (state.practice.index > 0) { state.practice.index -= 1; render(); }
+      });
+
+      const pNext = document.getElementById('practice-next-btn');
+      if (pNext) pNext.addEventListener('click', () => {
+        if (state.practice.index < state.practice.list.length - 1) { state.practice.index += 1; render(); }
+      });
+
+      const pReset = document.getElementById('practice-reset-btn');
+      if (pReset) pReset.addEventListener('click', () => {
+        const q = state.practice.list[state.practice.index];
+        delete state.practice.answers[q.id];
+        render();
+      });
+
+      // Mock Test events
+      document.querySelectorAll('[data-mock-section]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sec = btn.getAttribute('data-mock-section');
+          state.mock.activeSection = sec;
+          if (sec !== 'All') {
+            const firstIdx = state.mock.list.findIndex(item => item.subject === sec);
+            if (firstIdx >= 0) {
+              state.mock.index = firstIdx;
+              state.mock.visited[state.mock.list[firstIdx].id] = true;
+            }
+          }
+          render();
+        });
+      });
+
+      const pauseBtn = document.getElementById('mock-pause-btn');
+      if (pauseBtn) pauseBtn.addEventListener('click', () => {
+        state.mock.paused = !state.mock.paused;
+        render();
+      });
+
+      const resumeOverlayBtn = document.getElementById('resume-overlay-btn');
+      if (resumeOverlayBtn) resumeOverlayBtn.addEventListener('click', () => {
+        state.mock.paused = false;
+        render();
+      });
+
+      const headerSubmit = document.getElementById('header-submit-btn');
+      if (headerSubmit) headerSubmit.addEventListener('click', openSubmitModal);
+
+      const paletteSubmit = document.getElementById('palette-submit-btn');
+      if (paletteSubmit) paletteSubmit.addEventListener('click', openSubmitModal);
+
+      const mobilePaletteOpen = document.getElementById('mobile-palette-open-btn');
+      if (mobilePaletteOpen) mobilePaletteOpen.addEventListener('click', () => {
+        state.mock.mobilePaletteOpen = true;
+        render();
+      });
+
+      const mobilePaletteClose = document.getElementById('mobile-palette-close-btn');
+      if (mobilePaletteClose) mobilePaletteClose.addEventListener('click', () => {
+        state.mock.mobilePaletteOpen = false;
+        render();
+      });
+
+      document.querySelectorAll('[data-mock-opt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const q = state.mock.list[state.mock.index];
+          state.mock.answers[q.id] = Number(btn.getAttribute('data-mock-opt'));
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-mock-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-mock-jump'));
+          state.mock.index = idx;
+          state.mock.visited[state.mock.list[idx].id] = true;
+          state.mock.mobilePaletteOpen = false;
+          render();
+        });
+      });
+
+      const mPrev = document.getElementById('mock-prev-btn');
+      if (mPrev) mPrev.addEventListener('click', () => {
+        if (state.mock.index > 0) {
+          state.mock.index -= 1;
+          state.mock.visited[state.mock.list[state.mock.index].id] = true;
+          render();
+        }
+      });
+
+      const mClear = document.getElementById('mock-clear-btn');
+      if (mClear) mClear.addEventListener('click', () => {
+        const q = state.mock.list[state.mock.index];
+        delete state.mock.answers[q.id];
+        render();
+      });
+
+      const mMark = document.getElementById('mock-mark-btn');
+      if (mMark) mMark.addEventListener('click', () => {
+        const q = state.mock.list[state.mock.index];
+        state.mock.marked[q.id] = !state.mock.marked[q.id];
+        render();
+      });
+
+      const mNext = document.getElementById('mock-next-btn');
+      if (mNext) mNext.addEventListener('click', () => {
+        if (state.mock.index < state.mock.list.length - 1) {
+          state.mock.index += 1;
+          state.mock.visited[state.mock.list[state.mock.index].id] = true;
+          render();
+        } else {
+          openSubmitModal();
+        }
+      });
+
+      // Result events
+      const rHome = document.getElementById('result-home-btn');
+      if (rHome) rHome.addEventListener('click', () => { state.view = 'home'; render(); });
+
+      const rReattempt = document.getElementById('result-reattempt-btn');
+      if (rReattempt) rReattempt.addEventListener('click', () => {
+        const s = state.result.summary;
+        openMockInstructions(s.list, s.title);
+      });
+
+      const rReattemptWeak = document.getElementById('result-reattempt-weak-btn');
+      if (rReattemptWeak) rReattemptWeak.addEventListener('click', () => {
+        const s = state.result.summary;
+        const weakList = s.list.filter(q => s.answers[q.id] !== q.correct);
+        if (weakList.length > 0) {
+          openMockInstructions(weakList, `${s.title} (Wrong & Skipped)`);
+        }
+      });
+
+      document.querySelectorAll('[data-result-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.result.filter = btn.getAttribute('data-result-filter');
+          render();
+        });
+      });
+
+      // Bookmarks events
+      const bBack = document.getElementById('bookmarks-back-btn');
+      if (bBack) bBack.addEventListener('click', () => { state.view = 'home'; render(); });
+
+      const pBookmarks = document.getElementById('practice-bookmarks-btn');
+      if (pBookmarks) pBookmarks.addEventListener('click', () => {
+        const savedList = state.questions.filter(q => state.bookmarks.includes(q.id));
+        startPracticeMode(savedList);
+      });
+    }
+
+    // ==================== STATIC HEADER & MODAL EVENTS ====================
+
+    function copyTextSafe(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('Copied to clipboard!', 'success');
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied to clipboard!', 'success');
+      } catch (e) {
+        showToast('Copy failed — please copy manually.', 'error');
+      }
+      ta.remove();
+    }
+
+    const SAMPLE_JSON_TEMPLATE = JSON.stringify([
+      {
+        exam: 'RPSC',
+        subject: 'Rajasthan GK',
+        tag: 'RPSC RAS Pre 2023',
+        q_en: 'Which city of Rajasthan is known as the "Sun City"?',
+        q_hi: 'राजस्थान के किस शहर को "सूर्य नगरी" (Sun City) के नाम से जाना जाता है?',
+        options_en: ['Jaipur', 'Jodhpur', 'Udaipur', 'Jaisalmer'],
+        options_hi: ['जयपुर', 'जोधपुर', 'उदयपुर', 'जैसलमेर'],
+        correct: 1,
+        exp_en: 'Jodhpur is popularly called the Sun City (and Blue City) due to its bright sunny weather throughout the year.',
+        exp_hi: 'जोधपुर को वर्ष भर तेज़ धूप वाले मौसम के कारण "सूर्य नगरी" (और ब्लू सिटी) कहा जाता है।'
+      }
+    ], null, 2);
+
+    function setupStaticListeners() {
+      document.getElementById('brand-home-btn').addEventListener('click', () => {
+        stopMockTimer();
+        state.view = 'home';
+        render();
+      });
+
+      document.getElementById('font-dec-btn').addEventListener('click', () => {
+        if (state.fontScale > 0) {
+          state.fontScale -= 1;
+          render();
+        }
+      });
+
+      document.getElementById('font-inc-btn').addEventListener('click', () => {
+        if (state.fontScale < 2) {
+          state.fontScale += 1;
+          render();
+        }
+      });
+
+      document.getElementById('lang-toggle-btn').addEventListener('click', () => {
+        state.lang = state.lang === 'hi' ? 'en' : 'hi';
+        render();
+      });
+
+      document.getElementById('nav-bookmarks-btn').addEventListener('click', () => {
+        stopMockTimer();
+        state.view = 'bookmarks';
+        render();
+      });
+
+      const importModal = document.getElementById('import-modal');
+      const formEl = document.getElementById('add-question-form');
+      const jsonPanel = document.getElementById('json-import-panel');
+      const tabFormBtn = document.getElementById('tab-form-btn');
+      const tabJsonBtn = document.getElementById('tab-json-btn');
+
+      function openImportModal() {
+        importModal.classList.remove('hidden');
+      }
+      function closeImportModal() {
+        importModal.classList.add('hidden');
+      }
+
+      document.getElementById('open-import-btn').addEventListener('click', openImportModal);
+      document.getElementById('close-import-btn').addEventListener('click', closeImportModal);
+      document.getElementById('cancel-form-btn').addEventListener('click', closeImportModal);
+
+      tabFormBtn.addEventListener('click', () => {
+        formEl.classList.remove('hidden');
+        jsonPanel.classList.add('hidden');
+        tabFormBtn.classList.add('border-teal-600', 'text-teal-700');
+        tabFormBtn.classList.remove('border-transparent', 'text-slate-500');
+        tabJsonBtn.classList.remove('border-teal-600', 'text-teal-700');
+        tabJsonBtn.classList.add('border-transparent', 'text-slate-500');
+      });
+
+      tabJsonBtn.addEventListener('click', () => {
+        formEl.classList.add('hidden');
+        jsonPanel.classList.remove('hidden');
+        tabJsonBtn.classList.add('border-teal-600', 'text-teal-700');
+        tabJsonBtn.classList.remove('border-transparent', 'text-slate-500');
+        tabFormBtn.classList.remove('border-teal-600', 'text-teal-700');
+        tabFormBtn.classList.add('border-transparent', 'text-slate-500');
+      });
+
+      formEl.addEventListener('submit', e => {
+        e.preventDefault();
+        const exam = document.getElementById('q-exam').value;
+        const subject = document.getElementById('q-subject').value.trim();
+        const tag = document.getElementById('q-tag').value.trim();
+        const q_en = document.getElementById('q-text-en').value.trim();
+        const q_hi = document.getElementById('q-text-hi').value.trim() || q_en;
+        const options = [
+          document.getElementById('q-opt-0').value.trim(),
+          document.getElementById('q-opt-1').value.trim(),
+          document.getElementById('q-opt-2').value.trim(),
+          document.getElementById('q-opt-3').value.trim()
+        ];
+        const correct = Number(document.getElementById('q-correct').value);
+        const exp_en = document.getElementById('q-exp-en').value.trim();
+
+        const newQ = {
+          id: 'custom-' + Date.now(),
+          exam,
+          subject,
+          tag,
+          q_en,
+          q_hi,
+          options_en: options,
+          options_hi: options,
+          correct,
+          exp_en,
+          exp_hi: exp_en
+        };
+
+        state.questions.unshift(newQ);
+        safeSave(STORAGE_KEYS.QUESTIONS, state.questions);
+        formEl.reset();
+        closeImportModal();
+        showToast('New PYQ added to your question bank!', 'success');
+        render();
+      });
+
+      document.getElementById('copy-sample-json-btn').addEventListener('click', () => {
+        copyTextSafe(SAMPLE_JSON_TEMPLATE);
+      });
+
+      document.getElementById('load-sample-into-box-btn').addEventListener('click', () => {
+        document.getElementById('json-input-area').value = SAMPLE_JSON_TEMPLATE;
+        document.getElementById('json-error-msg').classList.add('hidden');
+      });
+
+      document.getElementById('export-bank-btn').addEventListener('click', () => {
+        copyTextSafe(JSON.stringify(state.questions, null, 2));
+      });
+
+      document.getElementById('import-json-submit-btn').addEventListener('click', () => {
+        const raw = document.getElementById('json-input-area').value.trim();
+        const errEl = document.getElementById('json-error-msg');
+        errEl.classList.add('hidden');
+        try {
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed) || parsed.length === 0) {
+            throw new Error('JSON must be a non-empty array of question objects.');
+          }
+          const validExams = ['RPSC', 'Railway', 'SSC', 'Other'];
+          const added = [];
+          parsed.forEach((item, idx) => {
+            if (!item || (!item.q_en && !item.q_hi) || !Array.isArray(item.options_en || item.options_hi)) {
+              throw new Error(`Item #${idx + 1} is missing required fields (q_en/q_hi, options_en/options_hi).`);
+            }
+            const optsEn = item.options_en || item.options_hi;
+            const optsHi = item.options_hi || item.options_en;
+            if (optsEn.length !== 4) throw new Error(`Item #${idx + 1} must have exactly 4 options.`);
+            added.push({
+              id: 'imp-' + Date.now() + '-' + idx,
+              exam: validExams.includes(item.exam) ? item.exam : 'Other',
+              subject: String(item.subject || 'General'),
+              tag: String(item.tag || 'PYQ'),
+              q_en: String(item.q_en || item.q_hi),
+              q_hi: String(item.q_hi || item.q_en),
+              options_en: optsEn.map(String),
+              options_hi: optsHi.map(String),
+              correct: Number.isInteger(item.correct) && item.correct >= 0 && item.correct <= 3 ? item.correct : 0,
+              exp_en: String(item.exp_en || item.exp_hi || ''),
+              exp_hi: String(item.exp_hi || item.exp_en || '')
+            });
+          });
+          state.questions = [...added, ...state.questions];
+          safeSave(STORAGE_KEYS.QUESTIONS, state.questions);
+          document.getElementById('json-input-area').value = '';
+          closeImportModal();
+          showToast(`Imported ${added.length} PYQ question(s)!`, 'success');
+          render();
+        } catch (err) {
+          errEl.textContent = 'Import Error: ' + err.message;
+          errEl.classList.remove('hidden');
+        }
+      });
+
+      // Submit modal buttons
+      document.getElementById('cancel-submit-btn').addEventListener('click', closeSubmitModal);
+      document.getElementById('confirm-submit-btn').addEventListener('click', finalizeMockTest);
+    }
+
+    async function syncFromSupabase() {
+      const cfg = window.PYQ_CONFIG || {};
+      const url = (cfg.SUPABASE_URL || '').trim();
+      const key = (cfg.SUPABASE_ANON_KEY || '').trim();
+      if (!url || !key || url.includes('PASTE_YOUR') || key.includes('PASTE_YOUR') || !window.supabase) {
+        return;
+      }
+      try {
+        const client = window.supabase.createClient(url, key);
+        const { data, error } = await client
+          .from('questions')
+          .select('*')
+          .order('created_at', { ascending: false });
+        if (error) throw error;
+        if (Array.isArray(data) && data.length > 0) {
+          const mapped = data.map((row) => ({
+            id: String(row.id),
+            exam: row.exam || 'Other',
+            subject: row.subject || 'General',
+            tag: row.tag || 'PYQ',
+            q_en: row.q_en || row.q_hi || '',
+            q_hi: row.q_hi || row.q_en || '',
+            options_en: Array.isArray(row.options_en) ? row.options_en : (typeof row.options_en === 'string' ? JSON.parse(row.options_en) : []),
+            options_hi: Array.isArray(row.options_hi) ? row.options_hi : (typeof row.options_hi === 'string' ? JSON.parse(row.options_hi) : []),
+            correct: Number(row.correct || 0),
+            exp_en: row.exp_en || row.exp_hi || '',
+            exp_hi: row.exp_hi || row.exp_en || ''
+          })).filter((q) => q.options_en.length === 4);
+          if (mapped.length > 0) {
+            state.questions = mapped;
+            safeSave(STORAGE_KEYS.QUESTIONS, state.questions);
+            showToast(`Cloud Synced: ${mapped.length} PYQs loaded`, 'success');
+            render();
+          }
+        }
+      } catch (err) {
+        console.warn('Cloud sync fallback to local bank:', err.message || err);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initData();
+      setupStaticListeners();
+      render();
+      syncFromSupabase();
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>
