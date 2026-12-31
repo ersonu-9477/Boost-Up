@@ -617,7 +617,7 @@
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <div>
           <h2 class="text-base font-bold text-slate-900">Admin Cloud Upload (Supabase)</h2>
-          <p class="text-xs text-slate-500">Upload CSV, JSON, or a .ZIP bundle of CSV/JSON files directly to Supabase for all users.</p>
+          <p class="text-xs text-slate-500">Upload CSV, JSON, HTML Test files, or a .ZIP bundle directly to Supabase for all users.</p>
         </div>
         <button id="close-import-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -626,7 +626,7 @@
 
       <!-- Modal Tabs -->
       <div class="px-5 pt-3 border-b border-slate-200 flex gap-2 overflow-x-auto no-scrollbar">
-        <button id="tab-csv-btn" type="button" class="px-3 py-2 text-xs font-semibold border-b-2 border-teal-600 text-teal-700 whitespace-nowrap">1-Tap CSV / JSON / ZIP</button>
+        <button id="tab-csv-btn" type="button" class="px-3 py-2 text-xs font-semibold border-b-2 border-teal-600 text-teal-700 whitespace-nowrap">1-Tap CSV / HTML / ZIP</button>
         <button id="tab-form-btn" type="button" class="px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">Single Question</button>
         <button id="tab-json-btn" type="button" class="px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">Paste JSON / Export</button>
         <button id="tab-pro-btn" type="button" class="px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">Pro Users (Unlock)</button>
@@ -639,8 +639,8 @@
             <div class="w-11 h-11 rounded-full bg-teal-100 text-teal-700 mx-auto flex items-center justify-center mb-2.5">
               <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
             </div>
-            <p class="text-sm font-bold text-slate-800">Select CSV, JSON, or .ZIP Bundle</p>
-            <p class="text-xs text-slate-500 mt-1">Ek .ZIP file me saari CSV/JSON files ek saath upload karein, ya alag-alag CSV/JSON select karein.</p>
+            <p class="text-sm font-bold text-slate-800">Select CSV, JSON, HTML, or .ZIP</p>
+            <p class="text-xs text-slate-500 mt-1">CSV, JSON, .HTML test file (har test alag banega) ya .ZIP bundle 1 tap me upload karein.</p>
             <div class="mt-3 max-w-xs mx-auto text-left">
               <label for="admin-exam-override" class="block text-[11px] font-bold text-slate-600 mb-1">Exam Category (Batch)</label>
               <select id="admin-exam-override" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-teal-500 focus:outline-none">
@@ -653,9 +653,9 @@
             </div>
             <label for="admin-file-input" class="mt-3.5 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold cursor-pointer shadow-sm transition">
               <i data-lucide="folder-open" class="w-4 h-4"></i>
-              <span>Choose CSV / JSON / ZIP</span>
+              <span>Choose CSV / HTML / ZIP</span>
             </label>
-            <input id="admin-file-input" type="file" multiple accept=".csv,.json,.zip,text/csv,application/json,application/zip,application/x-zip-compressed" class="hidden" />
+            <input id="admin-file-input" type="file" multiple accept=".csv,.json,.html,.htm,.zip,text/csv,application/json,text/html,application/zip,application/x-zip-compressed" class="hidden" />
           </div>
 
           <div id="admin-file-preview" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
@@ -3411,9 +3411,9 @@
       function normalizeRowForSupabase(item) {
         if (!item || typeof item !== 'object') return null;
 
-        // 1) Options: support JSON-array options_en/options_hi OR separate Option_A..Option_D columns
-        let optsEn = parseOptsField(item.options_en);
-        let optsHi = parseOptsField(item.options_hi);
+        // 1) Options: support options_en/options_hi, generic options/opts/choices, OR separate Option_A..Option_D
+        let optsEn = parseOptsField(item.options_en ?? item.options ?? item.opts ?? item.choices);
+        let optsHi = parseOptsField(item.options_hi ?? item.options ?? item.opts ?? item.choices);
         if (optsEn.length < 4 && optsHi.length < 4) {
           const a = item.option_a ?? item['option a'] ?? item.opt_a ?? item.a;
           const b = item.option_b ?? item['option b'] ?? item.opt_b ?? item.b;
@@ -3429,19 +3429,27 @@
         const finalHi = optsHi.length >= 4 ? optsHi.slice(0, 4) : optsEn.slice(0, 4);
         if (finalEn.length !== 4) return null;
 
-        // 2) Question text: support q_en/q_hi OR Question
-        const qEn = String(item.q_en || item.question_en || item.question || item.q_hi || '').trim();
-        const qHi = String(item.q_hi || item.question_hi || item.question || item.q_en || '').trim();
+        // 2) Question text: support q_en/q_hi, question, q, text, prompt
+        const qEn = String(item.q_en || item.question_en || item.question || item.q || item.text || item.prompt || item.q_hi || '').trim();
+        const qHi = String(item.q_hi || item.question_hi || item.question || item.q || item.text || item.prompt || item.q_en || '').trim();
         if (!qEn && !qHi) return null;
 
-        // 3) Correct option index: support 0-3 or A-D
-        const rawCorrect = item.correct ?? item.correct_option ?? item.answer ?? item.ans;
-        const corr = parseCorrectIndex(rawCorrect);
+        // 3) Correct option index: support 0-3, 1-4, A-D, or exact option text match
+        let rawCorrect = item.correct ?? item.correct_index ?? item.correctIndex ?? item.correct_option ?? item.correctOption ?? item.answer ?? item.ans ?? item.right;
+        let corr = parseCorrectIndex(rawCorrect);
+        if (typeof rawCorrect === 'string' && rawCorrect.trim().length > 3) {
+          const matchIdx = finalEn.findIndex(o => o.trim().toLowerCase() === rawCorrect.trim().toLowerCase());
+          if (matchIdx >= 0) corr = matchIdx;
+        }
 
-        // 4) Subject, Tag, Exam, Explanation
-        const subject = String(item.subject || item.topic_name || item.parent_chapter || 'General').trim();
+        // 4) Subject, Tag (Separate Test Name), Exam, Explanation
+        const subject = String(item.subject || item.topic_name || item.parent_chapter || item.section || 'General').trim();
         const tag = String(
           item.tag ||
+          item.test_name ||
+          item.testName ||
+          item.paper_name ||
+          item.paper ||
           (item.parent_chapter && item.topic_name ? `${item.parent_chapter} — ${item.topic_name}` : '') ||
           item.topic_name ||
           item.exam_shift ||
@@ -3508,7 +3516,7 @@
             if (entry.dir || rawName.startsWith('__MACOSX/')) continue;
             const baseName = rawName.split('/').pop() || '';
             const lower = baseName.toLowerCase();
-            if (baseName.startsWith('.') || (!lower.endsWith('.csv') && !lower.endsWith('.json'))) continue;
+            if (baseName.startsWith('.') || (!lower.endsWith('.csv') && !lower.endsWith('.json') && !lower.endsWith('.html') && !lower.endsWith('.htm'))) continue;
             let text = await entry.async('string');
             if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
             extracted.push({ name: baseName, text });
@@ -3545,7 +3553,7 @@
           const baseName = rawName.split('/').pop() || '';
           const lower = baseName.toLowerCase();
           if (rawName.endsWith('/') || rawName.startsWith('__MACOSX/') || baseName.startsWith('.')) continue;
-          if (!lower.endsWith('.csv') && !lower.endsWith('.json')) continue;
+          if (!lower.endsWith('.csv') && !lower.endsWith('.json') && !lower.endsWith('.html') && !lower.endsWith('.htm')) continue;
 
           if (localOffset + 30 > bytes.length || view.getUint32(localOffset, true) !== 0x04034b50) continue;
           const lhNameLen = view.getUint16(localOffset + 26, true);
@@ -3572,6 +3580,178 @@
         return extracted;
       }
 
+      function extractBalancedLiteral(src, startIdx) {
+        const openCh = src[startIdx];
+        const closeCh = openCh === '[' ? ']' : (openCh === '{' ? '}' : '');
+        if (!closeCh) return null;
+        let depth = 0;
+        let inStr = null;
+        let escaped = false;
+        for (let i = startIdx; i < src.length; i++) {
+          const ch = src[i];
+          if (inStr) {
+            if (escaped) { escaped = false; continue; }
+            if (ch === '\\') { escaped = true; continue; }
+            if (ch === inStr) { inStr = null; }
+            continue;
+          }
+          if (ch === '"' || ch === "'" || ch === '`') { inStr = ch; continue; }
+          if (ch === '/' && src[i + 1] === '/') {
+            const nl = src.indexOf('\n', i);
+            i = nl === -1 ? src.length : nl;
+            continue;
+          }
+          if (ch === '/' && src[i + 1] === '*') {
+            const endC = src.indexOf('*/', i + 2);
+            i = endC === -1 ? src.length : endC + 1;
+            continue;
+          }
+          if (ch === openCh) depth++;
+          else if (ch === closeCh) {
+            depth--;
+            if (depth === 0) return { text: src.slice(startIdx, i + 1), endIdx: i + 1 };
+          }
+        }
+        return null;
+      }
+
+      function looksLikeQuestionObj(o) {
+        if (!o || typeof o !== 'object' || Array.isArray(o)) return false;
+        const hasQ = Boolean(o.q_en || o.q_hi || o.question || o.question_en || o.question_hi || o.q || o.text || o.prompt);
+        const hasOpts = Boolean(
+          Array.isArray(o.options_en) || Array.isArray(o.options_hi) || Array.isArray(o.options) ||
+          Array.isArray(o.opts) || Array.isArray(o.choices) ||
+          (o.option_a && o.option_b) || (o.Option_A && o.Option_B) || (o.a && o.b && o.c && o.d)
+        );
+        return hasQ && hasOpts;
+      }
+
+      function collectTestsFromParsedData(data, fallbackTestName, outItems) {
+        if (!data || typeof data !== 'object') return;
+        const pushQList = (arr, testLabel) => {
+          if (!Array.isArray(arr)) return;
+          for (const q of arr) {
+            if (!looksLikeQuestionObj(q)) continue;
+            const copy = Object.assign({}, q);
+            if (!copy.tag && !copy.test_name && !copy.testName && !copy.paper && !copy.paper_name) {
+              copy.tag = testLabel || fallbackTestName;
+            }
+            outItems.push(copy);
+          }
+        };
+
+        if (Array.isArray(data)) {
+          if (data.length === 0) return;
+          // Case 1: Array of Test objects [{ title/name: 'Test 1', questions: [...] }, ...]
+          const testObjs = data.filter(x => x && typeof x === 'object' && Array.isArray(x.questions || x.items || x.mcqs || x.data));
+          if (testObjs.length > 0) {
+            testObjs.forEach((t, idx) => {
+              const tName = String(t.title || t.name || t.test_name || t.testName || t.paper || t.tag || `${fallbackTestName} — Test ${idx + 1}`).trim();
+              const qArr = t.questions || t.items || t.mcqs || t.data;
+              pushQList(qArr, tName);
+            });
+            return;
+          }
+          // Case 2: Direct array of questions
+          pushQList(data, fallbackTestName);
+          return;
+        }
+
+        // Case 3: Object containing tests/papers/quizzes array OR map of { "Test 1": [...], "Test 2": [...] }
+        const wrapperArr = data.tests || data.papers || data.quizzes || data.mockTests || data.sets || data.sections || data.questions;
+        if (Array.isArray(wrapperArr)) {
+          collectTestsFromParsedData(wrapperArr, data.title || data.name || fallbackTestName, outItems);
+          return;
+        }
+        for (const [k, v] of Object.entries(data)) {
+          if (Array.isArray(v) && v.length > 0 && looksLikeQuestionObj(v[0])) {
+            pushQList(v, String(k).trim());
+          } else if (v && typeof v === 'object' && Array.isArray(v.questions)) {
+            const tName = String(v.title || v.name || k).trim();
+            pushQList(v.questions, tName);
+          }
+        }
+      }
+
+      function extractTestsFromHtml(htmlText, fileName) {
+        const cleanBase = String(fileName || 'HTML Test').replace(/\.(html?|HTML?)$/, '').replace(/[_-]+/g, ' ').trim();
+        const titleMatch = htmlText.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+        const pageTitle = titleMatch ? titleMatch[1].replace(/<[^>]+>/g, '').trim() : '';
+        const defaultName = (pageTitle && pageTitle.length <= 80) ? pageTitle : cleanBase;
+
+        const collected = [];
+
+        // 1) Parse <script type="application/json"> blocks
+        const jsonScriptRe = /<script[^>]*type=["']application\/json["'][^>]*>([\s\S]*?)<\/script>/gi;
+        let jm;
+        let jsonIdx = 0;
+        while ((jm = jsonScriptRe.exec(htmlText)) !== null) {
+          jsonIdx++;
+          try {
+            const parsed = JSON.parse(jm[1].trim());
+            collectTestsFromParsedData(parsed, `${defaultName} — Set ${jsonIdx}`, collected);
+          } catch (e) {}
+        }
+
+        // 2) Parse JS arrays/objects inside <script> tags
+        const scriptRe = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
+        let sm;
+        while ((sm = scriptRe.exec(htmlText)) !== null) {
+          const code = sm[1];
+          if (!code || code.length < 30) continue;
+          const assignRe = /(?:(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=|(?:window\.|globalThis\.)?([A-Za-z_$][\w$]*)\s*=)\s*([\[{])/g;
+          let am;
+          while ((am = assignRe.exec(code)) !== null) {
+            const varName = am[1] || am[2] || '';
+            const litStart = am.index + am[0].length - 1;
+            const lit = extractBalancedLiteral(code, litStart);
+            if (!lit || lit.text.length < 25) continue;
+            // Quick filter so we only eval likely question/test structures
+            if (!/(question|q_en|q_hi|options|opts|choices|option_a|Option_A|correct|answer|\bans\b)/i.test(lit.text)) continue;
+            try {
+              const val = (new Function('"use strict"; return (' + lit.text + ');'))();
+              const labelHint = /test|paper|set|mock|quiz|part|paper_/i.test(varName)
+                ? varName.replace(/[_-]+/g, ' ').trim()
+                : defaultName;
+              collectTestsFromParsedData(val, labelHint, collected);
+            } catch (e) {}
+          }
+        }
+
+        // 3) DOM fallback if no JS arrays were found (plain HTML quiz cards)
+        if (collected.length === 0 && typeof DOMParser !== 'undefined') {
+          try {
+            const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+            const sections = doc.querySelectorAll('[data-test], .test-section, .quiz-section, section');
+            const containers = sections.length > 0 ? Array.from(sections) : [doc.body];
+            containers.forEach((sec, sIdx) => {
+              const heading = sec.getAttribute('data-test') || (sec.querySelector('h1,h2,h3') && sec.querySelector('h1,h2,h3').textContent.trim()) || (containers.length > 1 ? `${defaultName} — Test ${sIdx + 1}` : defaultName);
+              const cards = sec.querySelectorAll('.question-card, .question, .mcq, [data-question]');
+              cards.forEach(card => {
+                const qEl = card.querySelector('.q-text, .question-text, p, h4, h3');
+                const optEls = card.querySelectorAll('.option, li, label');
+                if (!qEl || optEls.length < 4) return;
+                const opts = Array.from(optEls).slice(0, 4).map(o => o.textContent.trim());
+                let corr = 0;
+                Array.from(optEls).slice(0, 4).forEach((o, idx) => {
+                  if (o.classList.contains('correct') || o.getAttribute('data-correct') === 'true') corr = idx;
+                });
+                collected.push({ question: qEl.textContent.trim(), options: opts, correct: corr, tag: heading });
+              });
+            });
+          } catch (e) {}
+        }
+
+        // Deduplicate by (tag + question text)
+        const seen = new Set();
+        return collected.filter(item => {
+          const k = `${String(item.tag || '').toLowerCase()}||${String(item.q_en || item.question || item.q || item.q_hi || '').trim().toLowerCase()}`;
+          if (!k || seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        });
+      }
+
       let lastStagedSources = [];
 
       function rebuildStagedRowsFromSources() {
@@ -3582,15 +3762,21 @@
 
         for (const src of lastStagedSources) {
           let rawItems = [];
-          if (src.name.toLowerCase().endsWith('.json')) {
+          const lowerName = src.name.toLowerCase();
+          if (lowerName.endsWith('.json')) {
             const parsed = JSON.parse(src.text);
             rawItems = Array.isArray(parsed) ? parsed : [];
+          } else if (lowerName.endsWith('.html') || lowerName.endsWith('.htm')) {
+            rawItems = extractTestsFromHtml(src.text, src.name);
           } else {
             rawItems = parseCsvText(src.text);
           }
           const validRows = rawItems.map(normalizeRowForSupabase).filter(Boolean);
           stagedCloudRows.push(...validRows);
-          fileSummaries.push(`${src.name} (${validRows.length})`);
+          const uniqueTests = new Set(validRows.map(r => r.tag)).size;
+          fileSummaries.push(lowerName.endsWith('.html') || lowerName.endsWith('.htm')
+            ? `${src.name} (${uniqueTests} test${uniqueTests !== 1 ? 's' : ''}, ${validRows.length} Qs)`
+            : `${src.name} (${validRows.length})`);
         }
 
         if (stagedCloudRows.length === 0) {
@@ -3604,7 +3790,8 @@
           ? `${fileSummaries.slice(0, 6).join(' | ')} ... +${fileSummaries.length - 6} more files`
           : fileSummaries.join(' | ');
         document.getElementById('admin-file-count').textContent = `${stagedCloudRows.length} Qs`;
-        document.getElementById('admin-file-meta').textContent = `Exam: ${exams} • ${fileSummaries.length} file(s): ${shownSummary}`;
+        const totalTests = new Set(stagedCloudRows.map(r => r.tag)).size;
+        document.getElementById('admin-file-meta').textContent = `Exam: ${exams} • ${totalTests} Separate Test(s) • ${shownSummary}`;
         preview.classList.remove('hidden');
         uploadBtn.disabled = false;
       }
