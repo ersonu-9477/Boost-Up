@@ -1872,6 +1872,19 @@
                 </div>
                 <i data-lucide="award" class="w-6 h-6 text-pink-300/70 shrink-0"></i>
               </button>
+
+              <button type="button" data-hub-action="subject_folder" class="hub-tile col-span-2 text-left p-4 min-h-[78px] flex items-center justify-between gap-3 text-white" style="background: linear-gradient(135deg, #0f766e 0%, #0d9488 55%, #0284c7 100%);">
+                <div>
+                  <div class="text-sm font-extrabold leading-snug flex items-center gap-2">
+                    <span>Subject-Wise Folder (विषयवार CBT)</span>
+                    <span class="px-1.5 py-0.5 rounded bg-white/20 text-[10px] font-bold">NEW</span>
+                  </div>
+                  <div class="text-[11px] text-teal-50/90 mt-0.5">Har Subject ke andar Topic-Wise CBT Mock, Practice &amp; Abhyas</div>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                  <i data-lucide="folder-kanban" class="w-5 h-5 text-white"></i>
+                </div>
+              </button>
             </div>
           </section>
 
@@ -2729,6 +2742,290 @@
       `;
     }
 
+
+    // ==================== DRILL-DOWN FOLDER VIEWS (EXAM -> SUB-EXAM -> PAPERS, SUBJECT -> TOPIC CBT) ====================
+
+    function renderExamFolder() {
+      const ex = state.selectedExam && state.selectedExam !== 'All' ? state.selectedExam : 'RSSB';
+      const exQs = state.questions.filter(q => normalizeExamName(q.exam) === ex);
+      const subList = SUB_EXAM_MAP[ex] || [];
+      const iconMap = { RPSC: 'landmark', RSSB: 'graduation-cap', Railway: 'train-front', SSC: 'award' };
+      const gradMap = {
+        RPSC: 'from-rose-600 to-pink-700',
+        RSSB: 'from-sky-600 to-teal-700',
+        Railway: 'from-purple-600 to-indigo-700',
+        SSC: 'from-fuchsia-600 to-rose-700'
+      };
+      const tileColors = [
+        'from-teal-600 to-emerald-700',
+        'from-indigo-600 to-blue-700',
+        'from-purple-600 to-fuchsia-700',
+        'from-amber-500 to-orange-600',
+        'from-rose-500 to-pink-600',
+        'from-sky-600 to-cyan-700'
+      ];
+
+      const subCards = subList.map((se, i) => {
+        const cnt = exQs.filter(q => matchesSubExam(q, se)).length;
+        const grad = tileColors[i % tileColors.length];
+        return `
+          <button type="button" data-open-subexam="${escapeHtml(se)}" class="rounded-2xl p-4 text-left text-white shadow-sm hover:shadow-md transition flex flex-col justify-between min-h-[104px] bg-gradient-to-br ${grad}">
+            <div class="flex items-center justify-between gap-2 w-full">
+              <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center">
+                <i data-lucide="folder-open" class="w-4 h-4 text-white"></i>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-white/20 text-[11px] font-bold">${cnt} Qs</span>
+            </div>
+            <div class="mt-2.5 flex items-center justify-between gap-1">
+              <div class="text-sm font-extrabold leading-snug">${escapeHtml(se)}</div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-white/80 shrink-0"></i>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-4 pb-16">
+          <div class="rounded-2xl p-5 text-white shadow-md bg-gradient-to-r ${gradMap[ex] || 'from-teal-600 to-slate-800'} flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
+                <i data-lucide="${iconMap[ex] || 'layers'}" class="w-6 h-6 text-white"></i>
+              </div>
+              <div class="min-w-0">
+                <h1 class="text-lg font-extrabold truncate">${escapeHtml(ex)} Exams</h1>
+                <p class="text-xs text-white/85">${exQs.length} Questions • Apna exam chunein</p>
+              </div>
+            </div>
+            <button type="button" data-open-subexam="All" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-bold shrink-0">All Papers</button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <button type="button" data-open-subexam="All" class="rounded-2xl p-4 text-left text-white shadow-sm hover:shadow-md transition flex flex-col justify-between min-h-[104px] bg-gradient-to-br from-slate-700 to-slate-900">
+              <div class="flex items-center justify-between gap-2 w-full">
+                <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center">
+                  <i data-lucide="layers" class="w-4 h-4 text-white"></i>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-white/20 text-[11px] font-bold">${exQs.length} Qs</span>
+              </div>
+              <div class="mt-2.5 flex items-center justify-between gap-1">
+                <div class="text-sm font-extrabold leading-snug">All ${escapeHtml(ex)}</div>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-white/80 shrink-0"></i>
+              </div>
+            </button>
+            ${subCards}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSubExamPapers() {
+      const ex = state.selectedExam && state.selectedExam !== 'All' ? state.selectedExam : 'RSSB';
+      const se = state.selectedSubExam || 'All';
+      const title = se === 'All' ? `All ${ex} Papers` : `${ex} — ${se}`;
+      const list = state.questions.filter(q => normalizeExamName(q.exam) === ex && matchesSubExam(q, se));
+
+      const paperGroups = {};
+      list.forEach(q => {
+        const key = (q.tag || 'General PYQ').trim();
+        if (!paperGroups[key]) paperGroups[key] = { tag: key, exam: q.exam, count: 0 };
+        paperGroups[key].count += 1;
+      });
+      const papers = Object.values(paperGroups).sort((a, b) => b.count - a.count);
+
+      const cardsHtml = papers.length > 0 ? papers.map(p => {
+        const autoMins = Math.max(5, Math.round(p.count * 1.2));
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">${escapeHtml(se === 'All' ? p.exam : se)}</span>
+                <span class="text-[11px] font-semibold text-slate-500">${p.count} Qs • ${autoMins} Min</span>
+              </div>
+              <div class="text-sm font-bold text-slate-900 leading-snug">${escapeHtml(p.tag)}</div>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-folder-paper-action="practice" data-folder-paper-tag="${escapeHtml(p.tag)}" class="py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition">Practice</button>
+              <button type="button" data-folder-paper-action="abhyas" data-folder-paper-tag="${escapeHtml(p.tag)}" class="py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition">Abhyas</button>
+              <button type="button" data-folder-paper-action="mock" data-folder-paper-tag="${escapeHtml(p.tag)}" class="py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-bold transition">CBT Mock</button>
+            </div>
+          </div>
+        `;
+      }).join('') : `
+        <div class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center space-y-2">
+          <div class="text-sm font-bold text-slate-700">${escapeHtml(title)} me abhi questions nahi hain</div>
+          <p class="text-xs text-slate-500">Admin Panel se is exam ke CSV/HTML questions upload karte hi woh yahan dikhne lagenge.</p>
+        </div>
+      `;
+
+      return `
+        <div class="space-y-4 pb-16">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-bold text-teal-700 uppercase tracking-wide">${escapeHtml(ex)} Folder</div>
+              <h1 class="text-lg font-extrabold text-slate-900">${escapeHtml(title)}</h1>
+              <p class="text-xs text-slate-500">${papers.length} test(s) • ${list.length} total questions</p>
+            </div>
+            ${list.length > 0 ? `
+              <div class="flex gap-2">
+                <button type="button" data-subexam-all-action="practice" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Practice All</button>
+                <button type="button" data-subexam-all-action="mock" class="px-3 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold">Full CBT</button>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${cardsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSubjectFolder() {
+      const subMap = {};
+      state.questions.forEach(q => {
+        const s = String(q.subject || 'General').trim() || 'General';
+        if (!subMap[s]) subMap[s] = { name: s, count: 0, topics: new Set() };
+        subMap[s].count += 1;
+        subMap[s].topics.add((q.tag || 'General').trim());
+      });
+      const list = Object.values(subMap).sort((a, b) => b.count - a.count);
+      const grads = [
+        'from-teal-600 to-cyan-700',
+        'from-indigo-600 to-purple-700',
+        'from-rose-600 to-orange-600',
+        'from-emerald-600 to-teal-700',
+        'from-blue-600 to-indigo-700',
+        'from-fuchsia-600 to-pink-700'
+      ];
+
+      const cards = list.length > 0 ? list.map((sub, i) => `
+        <button type="button" data-open-subject-folder="${escapeHtml(sub.name)}" class="rounded-2xl p-4 text-left text-white shadow-sm hover:shadow-md transition flex flex-col justify-between min-h-[110px] bg-gradient-to-br ${grads[i % grads.length]}">
+          <div class="flex items-center justify-between gap-2 w-full">
+            <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center">
+              <i data-lucide="book-marked" class="w-4 h-4 text-white"></i>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold">${sub.topics.size} Topics</span>
+          </div>
+          <div class="mt-2.5 flex items-end justify-between gap-1">
+            <div class="min-w-0">
+              <div class="text-sm font-extrabold leading-snug truncate">${escapeHtml(sub.name)}</div>
+              <div class="text-[11px] text-white/85">${sub.count} Questions</div>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-white/80 shrink-0"></i>
+          </div>
+        </button>
+      `).join('') : `<div class="col-span-full text-center text-sm text-slate-500 p-6 bg-slate-50 rounded-2xl border border-dashed border-slate-300">Abhi koi subject uploaded nahi hai.</div>`;
+
+      return `
+        <div class="space-y-4 pb-16">
+          <div class="rounded-2xl p-5 text-white shadow-md bg-gradient-to-r from-teal-600 via-teal-700 to-sky-700 flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
+              <i data-lucide="folder-kanban" class="w-6 h-6 text-white"></i>
+            </div>
+            <div>
+              <h1 class="text-lg font-extrabold">Subject-Wise Folder</h1>
+              <p class="text-xs text-teal-50/90">${list.length} Subjects • Subject chunein aur Topic-Wise CBT dein</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            ${cards}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSubjectTopics() {
+      const subName = state.activeSubjectFolder || 'General';
+      const subQs = state.questions.filter(q => (String(q.subject || 'General').trim() || 'General') === subName);
+      const topicMap = {};
+      subQs.forEach(q => {
+        const t = (q.tag || 'General Topic').trim();
+        if (!topicMap[t]) topicMap[t] = { tag: t, count: 0 };
+        topicMap[t].count += 1;
+      });
+      const topics = Object.values(topicMap).sort((a, b) => b.count - a.count);
+
+      const cards = topics.map(tp => {
+        const mins = Math.max(5, Math.round(tp.count * 1.2));
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-[10px] font-bold">Topic CBT</span>
+                <span class="text-[11px] font-semibold text-slate-500">${tp.count} Qs • ${mins} Min</span>
+              </div>
+              <div class="text-sm font-bold text-slate-900 leading-snug">${escapeHtml(tp.tag)}</div>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-topic-action="practice" data-topic-tag="${escapeHtml(tp.tag)}" class="py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition">Practice</button>
+              <button type="button" data-topic-action="abhyas" data-topic-tag="${escapeHtml(tp.tag)}" class="py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition">Abhyas</button>
+              <button type="button" data-topic-action="mock" data-topic-tag="${escapeHtml(tp.tag)}" class="py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-bold transition">CBT Mock</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-4 pb-16">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-bold text-teal-700 uppercase tracking-wide">Subject-Wise Topics</div>
+              <h1 class="text-lg font-extrabold text-slate-900">${escapeHtml(subName)}</h1>
+              <p class="text-xs text-slate-500">${topics.length} topic(s) • ${subQs.length} questions</p>
+            </div>
+            ${subQs.length > 0 ? `
+              <button type="button" data-subject-all-cbt="mock" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-xs">Full Subject CBT (${subQs.length} Qs)</button>
+            ` : ''}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${cards}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAllPapersFolder() {
+      const paperGroups = {};
+      state.questions.forEach(q => {
+        const key = (q.tag || 'General PYQ').trim();
+        if (!paperGroups[key]) paperGroups[key] = { tag: key, exam: normalizeExamName(q.exam), count: 0 };
+        paperGroups[key].count += 1;
+      });
+      const papers = Object.values(paperGroups).sort((a, b) => b.count - a.count);
+
+      return `
+        <div class="space-y-4 pb-16">
+          <div class="rounded-2xl p-5 text-white shadow-md bg-gradient-to-r from-amber-500 to-orange-600">
+            <h1 class="text-lg font-extrabold">Previous Year Papers</h1>
+            <p class="text-xs text-amber-50/90">${papers.length} paper(s) • ${state.questions.length} total PYQs</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${papers.map(p => {
+              const autoMins = Math.max(5, Math.round(p.count * 1.2));
+              return `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between gap-3">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">${escapeHtml(p.exam)}</span>
+                      <span class="text-[11px] font-semibold text-slate-500">${p.count} Qs • ${autoMins} Min</span>
+                    </div>
+                    <div class="text-sm font-bold text-slate-900 leading-snug">${escapeHtml(p.tag)}</div>
+                  </div>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" data-all-paper-action="practice" data-all-paper-tag="${escapeHtml(p.tag)}" class="py-2 rounded-xl bg-slate-900 text-white text-[11px] font-bold">Practice</button>
+                    <button type="button" data-all-paper-action="abhyas" data-all-paper-tag="${escapeHtml(p.tag)}" class="py-2 rounded-xl bg-indigo-600 text-white text-[11px] font-bold">Abhyas</button>
+                    <button type="button" data-all-paper-action="mock" data-all-paper-tag="${escapeHtml(p.tag)}" class="py-2 rounded-xl bg-teal-600 text-white text-[11px] font-bold">CBT Mock</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
     function renderBookmarks() {
       const savedList = state.questions.filter(q => state.bookmarks.includes(q.id));
       const labels = ['A', 'B', 'C', 'D', 'E'];
@@ -2807,6 +3104,11 @@
       else if (state.view === 'practice') root.innerHTML = renderPractice();
       else if (state.view === 'mock') root.innerHTML = renderMockTest();
       else if (state.view === 'result') root.innerHTML = renderResult();
+      else if (state.view === 'exam_folder') root.innerHTML = renderExamFolder();
+      else if (state.view === 'subexam_papers') root.innerHTML = renderSubExamPapers();
+      else if (state.view === 'subject_folder') root.innerHTML = renderSubjectFolder();
+      else if (state.view === 'subject_topics') root.innerHTML = renderSubjectTopics();
+      else if (state.view === 'all_papers') root.innerHTML = renderAllPapersFolder();
       else if (state.view === 'bookmarks') root.innerHTML = renderBookmarks();
 
       const bottomNav = document.getElementById('mobile-bottom-tabs');
@@ -2843,8 +3145,15 @@
           let qs = getFilteredQuestions();
           qs = prepareQuestionOrder(qs);
           if (act === 'papers') {
-            const sec = document.getElementById('paper-series-section');
-            if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            state.lastFolderView = 'all_papers';
+            state.view = 'all_papers';
+            render();
+            window.scrollTo({ top: 0, behavior: 'instant' });
+          } else if (act === 'subject_folder') {
+            state.lastFolderView = 'subject_folder';
+            state.view = 'subject_folder';
+            render();
+            window.scrollTo({ top: 0, behavior: 'instant' });
           } else if (act === 'abhyas') {
             if (qs.length > 0) startAbhyasMode(false, qs);
             else showToast('No matching questions found', 'error');
@@ -2872,9 +3181,100 @@
           state.selectedExam = btn.getAttribute('data-hub-exam');
           state.selectedSubExam = 'All';
           state.selectedSubject = 'All';
+          state.lastFolderView = 'exam_folder';
+          state.view = 'exam_folder';
           render();
-          const sec = document.getElementById('paper-series-section');
-          if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        });
+      });
+
+      document.querySelectorAll('[data-open-subexam]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedSubExam = btn.getAttribute('data-open-subexam');
+          state.lastFolderView = 'subexam_papers';
+          state.view = 'subexam_papers';
+          render();
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        });
+      });
+
+      document.querySelectorAll('[data-open-subject-folder]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeSubjectFolder = btn.getAttribute('data-open-subject-folder');
+          state.lastFolderView = 'subject_topics';
+          state.view = 'subject_topics';
+          render();
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        });
+      });
+
+      document.querySelectorAll('[data-folder-paper-action]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const action = btn.getAttribute('data-folder-paper-action');
+          const tag = btn.getAttribute('data-folder-paper-tag');
+          const ex = state.selectedExam || 'RSSB';
+          const se = state.selectedSubExam || 'All';
+          let qs = state.questions.filter(q => normalizeExamName(q.exam) === ex && matchesSubExam(q, se) && (q.tag || 'General PYQ').trim() === tag);
+          qs = prepareQuestionOrder(qs);
+          if (!qs.length) return;
+          state.lastFolderView = 'subexam_papers';
+          if (action === 'practice') startPracticeMode(qs);
+          else if (action === 'abhyas') startAbhyasMode(false, qs);
+          else if (action === 'mock') openMockInstructions(qs, tag);
+        });
+      });
+
+      document.querySelectorAll('[data-subexam-all-action]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const action = btn.getAttribute('data-subexam-all-action');
+          const ex = state.selectedExam || 'RSSB';
+          const se = state.selectedSubExam || 'All';
+          let qs = state.questions.filter(q => normalizeExamName(q.exam) === ex && matchesSubExam(q, se));
+          qs = prepareQuestionOrder(qs);
+          if (!qs.length) return;
+          state.lastFolderView = 'subexam_papers';
+          if (action === 'practice') startPracticeMode(qs);
+          else if (action === 'mock') openMockInstructions(qs, se === 'All' ? `All ${ex} CBT` : `${ex} ${se} CBT`);
+        });
+      });
+
+      document.querySelectorAll('[data-topic-action]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const action = btn.getAttribute('data-topic-action');
+          const tag = btn.getAttribute('data-topic-tag');
+          const subName = state.activeSubjectFolder || 'General';
+          let qs = state.questions.filter(q => (String(q.subject || 'General').trim() || 'General') === subName && (q.tag || 'General Topic').trim() === tag);
+          qs = prepareQuestionOrder(qs);
+          if (!qs.length) return;
+          state.lastFolderView = 'subject_topics';
+          if (action === 'practice') startPracticeMode(qs);
+          else if (action === 'abhyas') startAbhyasMode(false, qs);
+          else if (action === 'mock') openMockInstructions(qs, `${subName} — ${tag}`);
+        });
+      });
+
+      document.querySelectorAll('[data-subject-all-cbt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const subName = state.activeSubjectFolder || 'General';
+          let qs = state.questions.filter(q => (String(q.subject || 'General').trim() || 'General') === subName);
+          qs = prepareQuestionOrder(qs);
+          if (!qs.length) return;
+          state.lastFolderView = 'subject_topics';
+          openMockInstructions(qs, `${subName} Full Subject CBT`);
+        });
+      });
+
+      document.querySelectorAll('[data-all-paper-action]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const action = btn.getAttribute('data-all-paper-action');
+          const tag = btn.getAttribute('data-all-paper-tag');
+          let qs = state.questions.filter(q => (q.tag || 'General PYQ').trim() === tag);
+          qs = prepareQuestionOrder(qs);
+          if (!qs.length) return;
+          state.lastFolderView = 'all_papers';
+          if (action === 'practice') startPracticeMode(qs);
+          else if (action === 'abhyas') startAbhyasMode(false, qs);
+          else if (action === 'mock') openMockInstructions(qs, tag);
         });
       });
     }
@@ -5169,13 +5569,20 @@
         return true;
       }
 
-      // 2. Navigate back from any sub-view to Home
+      // 2. Navigate back step-by-step through folder hierarchy
       if (state.view && state.view !== 'home') {
         if (state.view === 'mock' && typeof stopMockTimer === 'function') {
           stopMockTimer();
         }
+        let targetView = 'home';
+        if (state.view === 'subexam_papers') targetView = 'exam_folder';
+        else if (state.view === 'subject_topics') targetView = 'subject_folder';
+        else if (state.view === 'exam_folder' || state.view === 'subject_folder' || state.view === 'all_papers' || state.view === 'bookmarks') targetView = 'home';
+        else if (state.lastFolderView && ['exam_folder', 'subexam_papers', 'subject_folder', 'subject_topics', 'all_papers'].includes(state.lastFolderView)) {
+          targetView = state.lastFolderView;
+        }
         handlingPopState = true;
-        state.view = 'home';
+        state.view = targetView;
         render();
         window.scrollTo({ top: 0, behavior: 'smooth' });
         lastTrackedNavHash = '#home';
