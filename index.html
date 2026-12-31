@@ -641,15 +641,25 @@
             </div>
             <p class="text-sm font-bold text-slate-800">Select CSV, JSON, HTML, or .ZIP</p>
             <p class="text-xs text-slate-500 mt-1">CSV, JSON, .HTML test file (har test alag banega) ya .ZIP bundle 1 tap me upload karein.</p>
-            <div class="mt-3 max-w-xs mx-auto text-left">
-              <label for="admin-exam-override" class="block text-[11px] font-bold text-slate-600 mb-1">Exam Category (Batch)</label>
-              <select id="admin-exam-override" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-teal-500 focus:outline-none">
-                <option value="AUTO">Auto-Detect (RPSC / RSSB / Railway / SSC)</option>
-                <option value="RPSC">RPSC (EO/RO, RAS, PSI, 1st &amp; 2nd Grade)</option>
-                <option value="RSSB">RSSB (CET, CET 10+2, VDO, Patwar, REET, LDC...)</option>
-                <option value="Railway">Railway (RRB NTPC, 10+2, ALP, Group D)</option>
-                <option value="SSC">SSC (CGL, CHSL, MTS, GD)</option>
-              </select>
+            <div class="mt-3 max-w-xs mx-auto text-left space-y-2.5">
+              <div>
+                <label for="admin-exam-override" class="block text-[11px] font-bold text-slate-600 mb-1">1. Main Folder / Exam Category</label>
+                <select id="admin-exam-override" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                  <option value="AUTO">Auto-Detect (RPSC / RSSB / Railway / SSC)</option>
+                  <option value="RPSC">RPSC (EO/RO, RAS, PSI, 1st &amp; 2nd Grade)</option>
+                  <option value="RSSB">RSSB (RBSE MCQ, CET, VDO, Patwar, REET, LDC...)</option>
+                  <option value="Railway">Railway (RRB NTPC, 10+2, ALP, Group D)</option>
+                  <option value="SSC">SSC (CGL, CHSL, MTS, GD)</option>
+                  <option value="Subject-Wise">Subject-Wise Folder (विषयवार CBT)</option>
+                </select>
+              </div>
+              <div id="admin-subfolder-wrap" class="hidden">
+                <label for="admin-subfolder-override" id="admin-subfolder-label" class="block text-[11px] font-bold text-slate-600 mb-1">2. Subfolder Choose Karein</label>
+                <select id="admin-subfolder-override" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                  <option value="AUTO">All / Auto-Detect Subfolder</option>
+                </select>
+                <input id="admin-custom-subject" type="text" placeholder="Naya Subject ka naam likhein..." class="hidden mt-2 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+              </div>
             </div>
             <label for="admin-file-input" class="mt-3.5 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold cursor-pointer shadow-sm transition">
               <i data-lucide="folder-open" class="w-4 h-4"></i>
@@ -678,12 +688,16 @@
         <form id="add-question-form" class="hidden space-y-3.5">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1" for="q-exam">Exam Category</label>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="q-exam">Main Folder / Exam</label>
               <select id="q-exam" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
                 <option value="RPSC">RPSC</option>
+                <option value="RSSB">RSSB (RBSE MCQ, CET, VDO, Patwar...)</option>
                 <option value="Railway">Railway (RRB)</option>
                 <option value="SSC">SSC</option>
-                <option value="RSSB">RSSB (CET, VDO, Patwar, REET, LDC...)</option>
+                <option value="Subject-Wise">Subject-Wise (विषयवार CBT)</option>
+              </select>
+              <select id="q-subfolder" class="mt-1.5 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-[11px] font-semibold text-slate-700 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                <option value="AUTO">Subfolder: Auto / None</option>
               </select>
             </div>
             <div>
@@ -1303,13 +1317,33 @@
 
     const SUB_EXAM_MAP = {
       RPSC: ['EO/RO', 'RAS', 'PSI', '1st Grade', '2nd Grade'],
-      RSSB: ['CET', 'CET 10+2', 'VDO', 'Patwar', 'REET', 'LDC', 'Lab Assistant', 'Forester', 'Forest Guard', 'Constable'],
+      RSSB: ['RBSE MCQ', 'CET', 'CET 10+2', 'VDO', 'Patwar', 'REET', 'LDC', 'Lab Assistant', 'Forester', 'Forest Guard', 'Constable'],
       Railway: ['RRB NTPC', 'NTPC 10+2', 'RRB ALP', 'Group D'],
       SSC: ['CGL', 'CHSL', 'MTS', 'GD']
     };
 
+    const SUBJECT_WISE_FOLDERS = [
+      'राजस्थान का इतिहास',
+      'राजस्थान की कला एवं संस्कृति',
+      'राजस्थान का भूगोल',
+      'राजस्थान की राजव्यवस्था',
+      'राजस्थान की अर्थव्यवस्था',
+      'भारत का इतिहास',
+      'भारत का भूगोल',
+      'भारतीय संविधान / राजव्यवस्था',
+      'सामान्य विज्ञान (Science)',
+      'गणित (Maths)',
+      'तर्कशक्ति (Reasoning)',
+      'कंप्यूटर (Computer)',
+      'हिंदी (Hindi)',
+      'English',
+      'Current Affairs'
+    ];
+
     function normalizeExamName(ex) {
       const s = String(ex || '').trim();
+      const low = s.toLowerCase();
+      if (low === 'subject-wise' || low === 'subject wise' || low === 'subjectwise') return 'Subject-Wise';
       if (s === 'Other' || s.toUpperCase() === 'RSSB' || s.toUpperCase() === 'RSMSSB') return 'RSSB';
       if (s === 'RPSC' || s === 'Railway' || s === 'SSC') return s;
       return 'RSSB';
@@ -1319,20 +1353,21 @@
       if (!subEx || subEx === 'All') return true;
       const hay = `${q.tag || ''} ${q.subject || ''} ${q.exp_hi || ''} ${q.exp_en || ''}`.toLowerCase();
       const s = subEx.toLowerCase();
+      if (s === 'rbse mcq') return /rbse|rajasthan\s*adhyayan|राजस्थान\s*अध्ययन|कक्षा\s*[6-9]|कक्षा\s*1[0-2]|\[rbse\s*mcq\]/i.test(hay);
       if (s === 'rrb ntpc') return /ntpc|एनटीपीसी/.test(hay) && !/10\+2|undergraduate|अंडरग्रेजुएट/.test(hay);
       if (s === 'ntpc 10+2') return /10\+2|undergraduate|अंडरग्रेजुएट/.test(hay);
       if (s === 'rrb alp') return /alp|एएलपी/.test(hay);
       if (s === 'group d') return /group\s*d|ग्रुप\s*डी/.test(hay);
       if (s === 'cet 10+2') return /10\+2|senior\s*secondary|सीनियर\s*सेकेंडरी/.test(hay);
-      if (s === 'cet') return /cet|सीईटी/.test(hay);
+      if (s === 'cet') return /\bcet\b|सीईटी/.test(hay);
       if (s === '1st grade') return /1st\s*grade|first\s*grade|स्कूल\s*व्याख्याता/.test(hay);
       if (s === '2nd grade') return /2nd\s*grade|second\s*grade|वरिष्ठ\s*अध्यापक/.test(hay);
-      if (s === 'eo/ro') return /eo\/ro|eo|ro|अधिशासी/.test(hay);
-      if (s === 'psi') return /psi|sub\s*inspector|एसआई/.test(hay);
+      if (s === 'eo/ro') return /eo\/ro|\beo\b|\bro\b|अधिशासी/.test(hay);
+      if (s === 'psi') return /\bpsi\b|sub\s*inspector|एसआई/.test(hay);
       if (s === 'patwar') return /patwar|पटवार/.test(hay);
-      if (s === 'vdo') return /vdo|ग्राम\s*विकास/.test(hay);
-      if (s === 'reet') return /reet|रीट/.test(hay);
-      if (s === 'ldc') return /ldc|एलडीसी/.test(hay);
+      if (s === 'vdo') return /\bvdo\b|ग्राम\s*विकास/.test(hay);
+      if (s === 'reet') return /\breet\b|रीट/.test(hay);
+      if (s === 'ldc') return /\bldc\b|एलडीसी/.test(hay);
       if (s === 'lab assistant') return /lab\s*assistant|प्रयोगशाला/.test(hay);
       if (s === 'forester') return /forester|वनपाल/.test(hay);
       if (s === 'forest guard') return /forest\s*guard|वनरक्षक/.test(hay);
@@ -1851,7 +1886,7 @@
 
               <button type="button" data-hub-exam="RSSB" class="hub-tile tile-steel text-left p-3.5 min-h-[86px] flex items-center justify-between gap-2 text-white">
                 <div>
-                  <div class="text-xs sm:text-sm font-extrabold leading-snug">RSSB<br/><span class="text-[10px] font-semibold text-sky-100/90">CET, VDO, Patwar, REET, LDC...</span></div>
+                  <div class="text-xs sm:text-sm font-extrabold leading-snug">RSSB<br/><span class="text-[10px] font-semibold text-sky-100/90">RBSE MCQ, CET, VDO, Patwar, REET...</span></div>
                   <div class="text-[10px] text-sky-200/80 mt-0.5">${examCounts.RSSB} Questions</div>
                 </div>
                 <i data-lucide="graduation-cap" class="w-6 h-6 text-sky-300/70 shrink-0"></i>
@@ -2919,14 +2954,18 @@
     }
 
     function renderSubjectFolder() {
+      const subjectWiseQs = state.questions.filter(q => normalizeExamName(q.exam) === 'Subject-Wise');
       const subMap = {};
-      state.questions.forEach(q => {
+      SUBJECT_WISE_FOLDERS.forEach(name => {
+        subMap[name] = { name, count: 0, topics: new Set() };
+      });
+      subjectWiseQs.forEach(q => {
         const s = String(q.subject || 'General').trim() || 'General';
         if (!subMap[s]) subMap[s] = { name: s, count: 0, topics: new Set() };
         subMap[s].count += 1;
         subMap[s].topics.add((q.tag || 'General').trim());
       });
-      const list = Object.values(subMap).sort((a, b) => b.count - a.count);
+      const list = Object.values(subMap).sort((a, b) => (b.count - a.count) || a.name.localeCompare(b.name));
       const grads = [
         'from-teal-600 to-cyan-700',
         'from-indigo-600 to-purple-700',
@@ -2956,14 +2995,17 @@
 
       return `
         <div class="space-y-4 pb-16">
-          <div class="rounded-2xl p-5 text-white shadow-md bg-gradient-to-r from-teal-600 via-teal-700 to-sky-700 flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
-              <i data-lucide="folder-kanban" class="w-6 h-6 text-white"></i>
+          <div class="rounded-2xl p-5 text-white shadow-md bg-gradient-to-r from-teal-600 via-teal-700 to-sky-700 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
+                <i data-lucide="folder-kanban" class="w-6 h-6 text-white"></i>
+              </div>
+              <div>
+                <h1 class="text-lg font-extrabold">Subject-Wise Folder</h1>
+                <p class="text-xs text-teal-50/90">${subjectWiseQs.length} Questions • Sirf Subject-Wise me upload kiye gaye questions</p>
+              </div>
             </div>
-            <div>
-              <h1 class="text-lg font-extrabold">Subject-Wise Folder</h1>
-              <p class="text-xs text-teal-50/90">${list.length} Subjects • Subject chunein aur Topic-Wise CBT dein</p>
-            </div>
+            ${isCurrentUserAdmin() ? `<button type="button" data-quick-upload-exam="Subject-Wise" data-quick-upload-sub="AUTO" class="px-3.5 py-2 rounded-xl bg-white text-teal-800 hover:bg-teal-50 text-xs font-extrabold shadow-xs inline-flex items-center gap-1.5 shrink-0"><i data-lucide="upload" class="w-3.5 h-3.5"></i><span>Upload Here</span></button>` : ''}
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -2975,7 +3017,7 @@
 
     function renderSubjectTopics() {
       const subName = state.activeSubjectFolder || 'General';
-      const subQs = state.questions.filter(q => (String(q.subject || 'General').trim() || 'General') === subName);
+      const subQs = state.questions.filter(q => normalizeExamName(q.exam) === 'Subject-Wise' && (String(q.subject || 'General').trim() || 'General') === subName);
       const topicMap = {};
       subQs.forEach(q => {
         const t = (q.tag || 'General Topic').trim();
@@ -2984,7 +3026,7 @@
       });
       const topics = Object.values(topicMap).sort((a, b) => b.count - a.count);
 
-      const cards = topics.map(tp => {
+      const cards = topics.length > 0 ? topics.map(tp => {
         const mins = Math.max(5, Math.round(tp.count * 1.2));
         return `
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between gap-3">
@@ -3002,7 +3044,13 @@
             </div>
           </div>
         `;
-      }).join('');
+      }).join('') : `
+        <div class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center space-y-3">
+          <div class="text-sm font-bold text-slate-700">${escapeHtml(subName)} me abhi questions nahi hain</div>
+          <p class="text-xs text-slate-500">Subject-Wise folder me questions automatic nahi aate. Admin Panel se is subject ko choose karke upload karein.</p>
+          ${isCurrentUserAdmin() ? `<button type="button" data-quick-upload-exam="Subject-Wise" data-quick-upload-sub="${escapeHtml(subName)}" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-xs">Upload to ${escapeHtml(subName)}</button>` : ''}
+        </div>
+      `;
 
       return `
         <div class="space-y-4 pb-16">
@@ -3012,9 +3060,10 @@
               <h1 class="text-lg font-extrabold text-slate-900">${escapeHtml(subName)}</h1>
               <p class="text-xs text-slate-500">${topics.length} topic(s) • ${subQs.length} questions</p>
             </div>
-            ${subQs.length > 0 ? `
-              <button type="button" data-subject-all-cbt="mock" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-xs">Full Subject CBT (${subQs.length} Qs)</button>
-            ` : ''}
+            <div class="flex flex-wrap gap-2">
+              ${isCurrentUserAdmin() ? `<button type="button" data-quick-upload-exam="Subject-Wise" data-quick-upload-sub="${escapeHtml(subName)}" class="px-3.5 py-2 rounded-xl border border-teal-600 text-teal-700 hover:bg-teal-50 text-xs font-bold">+ Upload Here</button>` : ''}
+              ${subQs.length > 0 ? `<button type="button" data-subject-all-cbt="mock" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-xs">Full Subject CBT (${subQs.length} Qs)</button>` : ''}
+            </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -3298,7 +3347,7 @@
           const action = btn.getAttribute('data-topic-action');
           const tag = btn.getAttribute('data-topic-tag');
           const subName = state.activeSubjectFolder || 'General';
-          let qs = state.questions.filter(q => (String(q.subject || 'General').trim() || 'General') === subName && (q.tag || 'General Topic').trim() === tag);
+          let qs = state.questions.filter(q => normalizeExamName(q.exam) === 'Subject-Wise' && (String(q.subject || 'General').trim() || 'General') === subName && (q.tag || 'General Topic').trim() === tag);
           qs = prepareQuestionOrder(qs);
           if (!qs.length) return;
           state.lastFolderView = 'subject_topics';
@@ -3311,11 +3360,21 @@
       document.querySelectorAll('[data-subject-all-cbt]').forEach(btn => {
         btn.addEventListener('click', () => {
           const subName = state.activeSubjectFolder || 'General';
-          let qs = state.questions.filter(q => (String(q.subject || 'General').trim() || 'General') === subName);
+          let qs = state.questions.filter(q => normalizeExamName(q.exam) === 'Subject-Wise' && (String(q.subject || 'General').trim() || 'General') === subName);
           qs = prepareQuestionOrder(qs);
           if (!qs.length) return;
           state.lastFolderView = 'subject_topics';
           openMockInstructions(qs, `${subName} Full Subject CBT`);
+        });
+      });
+
+      document.querySelectorAll('[data-quick-upload-exam]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ex = btn.getAttribute('data-quick-upload-exam') || 'AUTO';
+          const sub = btn.getAttribute('data-quick-upload-sub') || 'AUTO';
+          if (typeof window.__openBoostUpImportFor === 'function') {
+            window.__openBoostUpImportFor(ex, sub);
+          }
         });
       });
 
@@ -3868,7 +3927,7 @@
       function detectExamCategory(item) {
         const overrideEl = typeof document !== 'undefined' ? document.getElementById('admin-exam-override') : null;
         const overrideVal = overrideEl ? overrideEl.value : 'AUTO';
-        const validExams = ['RPSC', 'RSSB', 'Railway', 'SSC'];
+        const validExams = ['RPSC', 'RSSB', 'Railway', 'SSC', 'Subject-Wise'];
         if (overrideVal && overrideVal !== 'AUTO' && validExams.includes(overrideVal)) return overrideVal;
         if (item.exam && validExams.includes(normalizeExamName(item.exam)) && String(item.exam).trim() !== 'Other') return normalizeExamName(item.exam);
         const hint = `${item.exam || ''} ${item.exam_shift || ''} ${item.tag || ''} ${item.parent_chapter || ''} ${item.topic_name || ''}`.toLowerCase();
@@ -3959,9 +4018,9 @@
           }
         }
 
-        // 4) Subject, Tag (Separate Test Name), Exam, Explanation
-        const subject = String(item.subject || item.partName || item.part_name || item.topic_name || item.topic || item.parent_chapter || item.section || item.category || 'General').trim();
-        const tag = String(
+        // 4) Subject, Tag (Separate Test Name), Exam, Subfolder, Explanation
+        let subject = String(item.subject || item.partName || item.part_name || item.topic_name || item.topic || item.parent_chapter || item.section || item.category || 'General').trim();
+        let tag = String(
           item.tag ||
           item.fullTitle ||
           item.test_name ||
@@ -3976,6 +4035,22 @@
           'PYQ'
         ).trim();
         const exam = detectExamCategory(item);
+        const subOverrideEl = typeof document !== 'undefined' ? document.getElementById('admin-subfolder-override') : null;
+        const customSubEl = typeof document !== 'undefined' ? document.getElementById('admin-custom-subject') : null;
+        let selectedSub = subOverrideEl ? String(subOverrideEl.value || 'AUTO').trim() : 'AUTO';
+        if (exam === 'Subject-Wise') {
+          if (selectedSub === '__CUSTOM__') {
+            const customName = customSubEl ? customSubEl.value.trim() : '';
+            if (customName) subject = customName;
+          } else if (selectedSub && selectedSub !== 'AUTO') {
+            subject = selectedSub;
+          }
+        } else if (selectedSub && selectedSub !== 'AUTO') {
+          const alreadyHasSub = matchesSubExam({ tag, subject, exp_hi: '', exp_en: '' }, selectedSub);
+          if (!alreadyHasSub) {
+            tag = `[${selectedSub}] ${tag}`;
+          }
+        }
         const shiftNote = item.exam_shift ? `[${String(item.exam_shift).trim()}]\n` : '';
         const srcNote = item.src ? `\n[स्त्रोत: ${String(item.src).trim()}]` : '';
         const baseExpEn = stripBookRefs((item.exp_en || item.explanation_en || item.explanation || item.solution || item.sol || item.exp || item.e || item.desc || item.note || item.exp_hi || '') + (srcNote && !String(item.e || item.explanation || '').includes(String(item.src || '').trim()) ? srcNote : ''));
@@ -4341,17 +4416,99 @@
           : fileSummaries.join(' | ');
         document.getElementById('admin-file-count').textContent = `${stagedCloudRows.length} Qs`;
         const totalTests = new Set(stagedCloudRows.map(r => r.tag)).size;
-        document.getElementById('admin-file-meta').textContent = `Exam: ${exams} • ${totalTests} Separate Test(s) • ${shownSummary}`;
+        const chosenSubText = (subOverrideSelect && subOverrideSelect.value && subOverrideSelect.value !== 'AUTO') ? ` • Subfolder: ${subOverrideSelect.value === '__CUSTOM__' ? (customSubjectInput?.value.trim() || 'Custom') : subOverrideSelect.value}` : '';
+        document.getElementById('admin-file-meta').textContent = `Folder: ${exams}${chosenSubText} • ${totalTests} Separate Test(s) • ${shownSummary}`;
         preview.classList.remove('hidden');
         uploadBtn.disabled = false;
       }
 
       const examOverrideSelect = document.getElementById('admin-exam-override');
+      const subOverrideWrap = document.getElementById('admin-subfolder-wrap');
+      const subOverrideLabel = document.getElementById('admin-subfolder-label');
+      const subOverrideSelect = document.getElementById('admin-subfolder-override');
+      const customSubjectInput = document.getElementById('admin-custom-subject');
+
+      function populateSubfolderOptions(selectEl, examVal, includeCustomSubject = false) {
+        if (!selectEl) return;
+        const opts = [];
+        if (examVal === 'Subject-Wise') {
+          opts.push({ v: 'AUTO', t: 'Auto (File ke Subject rakhein)' });
+          SUBJECT_WISE_FOLDERS.forEach(s => opts.push({ v: s, t: s }));
+          if (includeCustomSubject) opts.push({ v: '__CUSTOM__', t: '+ Naya Subject naam likhein...' });
+        } else if (SUB_EXAM_MAP[examVal]) {
+          opts.push({ v: 'AUTO', t: `All / Auto-Detect (${examVal})` });
+          SUB_EXAM_MAP[examVal].forEach(se => opts.push({ v: se, t: se }));
+        } else {
+          opts.push({ v: 'AUTO', t: 'Auto-Detect Subfolder' });
+        }
+        selectEl.innerHTML = opts.map(o => `<option value="${escapeHtml(o.v)}">${escapeHtml(o.t)}</option>`).join('');
+      }
+
+      function syncAdminSubfolderUI(preferredSub = 'AUTO') {
+        if (!examOverrideSelect || !subOverrideWrap || !subOverrideSelect) return;
+        const ex = examOverrideSelect.value;
+        if (ex === 'AUTO') {
+          subOverrideWrap.classList.add('hidden');
+          if (customSubjectInput) customSubjectInput.classList.add('hidden');
+          subOverrideSelect.value = 'AUTO';
+          return;
+        }
+        subOverrideWrap.classList.remove('hidden');
+        if (subOverrideLabel) {
+          subOverrideLabel.textContent = ex === 'Subject-Wise'
+            ? '2. Subject Folder Choose Karein'
+            : `2. ${ex} ke andar Subfolder Choose Karein`;
+        }
+        populateSubfolderOptions(subOverrideSelect, ex, true);
+        if (preferredSub && Array.from(subOverrideSelect.options).some(o => o.value === preferredSub)) {
+          subOverrideSelect.value = preferredSub;
+        } else if (ex === 'Subject-Wise' && preferredSub && preferredSub !== 'AUTO') {
+          subOverrideSelect.value = '__CUSTOM__';
+          if (customSubjectInput) customSubjectInput.value = preferredSub;
+        } else {
+          subOverrideSelect.value = 'AUTO';
+        }
+        if (customSubjectInput) {
+          customSubjectInput.classList.toggle('hidden', !(ex === 'Subject-Wise' && subOverrideSelect.value === '__CUSTOM__'));
+        }
+      }
+
       if (examOverrideSelect) {
         examOverrideSelect.addEventListener('change', () => {
+          syncAdminSubfolderUI('AUTO');
           if (lastStagedSources.length > 0) rebuildStagedRowsFromSources();
         });
       }
+      if (subOverrideSelect) {
+        subOverrideSelect.addEventListener('change', () => {
+          if (customSubjectInput) {
+            customSubjectInput.classList.toggle('hidden', !(examOverrideSelect.value === 'Subject-Wise' && subOverrideSelect.value === '__CUSTOM__'));
+          }
+          if (lastStagedSources.length > 0) rebuildStagedRowsFromSources();
+        });
+      }
+      if (customSubjectInput) {
+        customSubjectInput.addEventListener('input', () => {
+          if (lastStagedSources.length > 0) rebuildStagedRowsFromSources();
+        });
+      }
+
+      // Single Question form subfolder selector
+      const singleExamSelect = document.getElementById('q-exam');
+      const singleSubSelect = document.getElementById('q-subfolder');
+      if (singleExamSelect && singleSubSelect) {
+        const refreshSingleSub = () => populateSubfolderOptions(singleSubSelect, singleExamSelect.value, false);
+        refreshSingleSub();
+        singleExamSelect.addEventListener('change', refreshSingleSub);
+      }
+
+      window.__openBoostUpImportFor = (examVal, subVal = 'AUTO') => {
+        openImportModal();
+        if (examOverrideSelect) {
+          examOverrideSelect.value = examVal || 'AUTO';
+          syncAdminSubfolderUI(subVal || 'AUTO');
+        }
+      };
 
       document.getElementById('admin-file-input').addEventListener('change', async (e) => {
         const files = e.target.files ? Array.from(e.target.files) : [];
@@ -4424,8 +4581,14 @@
       formEl.addEventListener('submit', async (e) => {
         e.preventDefault();
         const exam = document.getElementById('q-exam').value;
-        const subject = document.getElementById('q-subject').value.trim();
-        const tag = document.getElementById('q-tag').value.trim();
+        const qSubVal = (document.getElementById('q-subfolder')?.value || 'AUTO').trim();
+        let subject = document.getElementById('q-subject').value.trim();
+        let tag = document.getElementById('q-tag').value.trim();
+        if (exam === 'Subject-Wise' && qSubVal !== 'AUTO') {
+          subject = qSubVal;
+        } else if (exam !== 'Subject-Wise' && qSubVal !== 'AUTO' && !matchesSubExam({ tag, subject, exp_hi: '', exp_en: '' }, qSubVal)) {
+          tag = `[${qSubVal}] ${tag}`;
+        }
         const q_en = document.getElementById('q-text-en').value.trim();
         const q_hi = document.getElementById('q-text-hi').value.trim() || q_en;
         const options = [
