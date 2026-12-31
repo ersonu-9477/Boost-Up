@@ -299,6 +299,27 @@
       border-color: #facc15 !important;
       color: #fef08a !important;
     }
+
+    .opt-correct-green {
+      background-color: #dcfce7 !important;
+      border: 2px solid #16a34a !important;
+      color: #14532d !important;
+    }
+    body.dark-mode .opt-correct-green {
+      background-color: rgba(22, 163, 74, 0.38) !important;
+      border: 2px solid #22c55e !important;
+      color: #ffffff !important;
+    }
+    .opt-wrong-red {
+      background-color: #fee2e2 !important;
+      border: 2px solid #dc2626 !important;
+      color: #7f1d1d !important;
+    }
+    body.dark-mode .opt-wrong-red {
+      background-color: rgba(220, 38, 38, 0.42) !important;
+      border: 2px solid #ef4444 !important;
+      color: #ffffff !important;
+    }
   </style>
   <meta name="theme-color" content="#0d9488" />
   <link rel="manifest" href="manifest.json" />
@@ -1284,6 +1305,7 @@
       if (state.abhyas.index < state.abhyas.list.length - 1) {
         state.abhyas.index += 1;
         state.abhyas.revealed = false;
+        state.abhyas.selectedOpt = undefined;
       }
       render();
     }
@@ -1924,14 +1946,26 @@
             ${a.showOptions ? `
               <div class="exam-options-wrap grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 ${opts.map((optText, i) => {
-                  const highlight = a.revealed && i === q.correct
-                    ? 'border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500 font-semibold'
-                    : 'opt-pink-default';
+                  const picked = a.selectedOpt;
+                  let highlight = 'opt-pink-default';
+                  let badge = 'bg-white border border-pink-200 text-slate-700';
+                  if (a.revealed) {
+                    if (i === q.correct) {
+                      highlight = 'opt-correct-green font-semibold';
+                      badge = 'bg-emerald-600 text-white';
+                    } else if (picked === i && i === 4) {
+                      highlight = 'opt-unattempt-yellow font-semibold';
+                      badge = 'bg-yellow-500 text-slate-900';
+                    } else if (picked === i && i !== q.correct) {
+                      highlight = 'opt-wrong-red font-semibold';
+                      badge = 'bg-rose-600 text-white';
+                    }
+                  }
                   return `
-                    <div class="p-3 rounded-xl border text-left flex items-start gap-2.5 ${highlight}">
-                      <span class="w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 ${a.revealed && i === q.correct ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-700'}">${labels[i]}</span>
+                    <button type="button" data-abhyas-opt="${i}" ${a.revealed ? 'disabled' : ''} class="w-full p-3 rounded-xl border text-left flex items-start gap-2.5 transition ${highlight}">
+                      <span class="w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 ${badge}">${labels[i]}</span>
                       <span class="${getOptionFontClass()} ${state.lang === 'hi' ? 'hindi-text' : ''}">${escapeHtml(optText)}</span>
-                    </div>
+                    </button>
                   `;
                 }).join('')}
               </div>
@@ -2007,7 +2041,7 @@
 
         if (isAnswered) {
           if (i === q.correct) {
-            cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500';
+            cls = 'opt-correct-green';
             badgeCls = 'bg-emerald-600 text-white';
             statusIcon = '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>';
           } else if (i === selected && i === 4) {
@@ -2015,7 +2049,7 @@
             badgeCls = 'bg-yellow-500 text-slate-900';
             statusIcon = '<i data-lucide="minus-circle" class="w-4 h-4 text-yellow-600 shrink-0"></i>';
           } else if (i === selected && i !== q.correct) {
-            cls = 'border-rose-500 bg-rose-50 text-rose-950 ring-1 ring-rose-500';
+            cls = 'opt-wrong-red';
             badgeCls = 'bg-rose-600 text-white';
             statusIcon = '<i data-lucide="x-circle" class="w-4 h-4 text-rose-600 shrink-0"></i>';
           } else {
@@ -2396,9 +2430,9 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   ${opts.map((optText, i) => {
                     let cls = 'opt-pink-default';
-                    if (i === q.correct) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+                    if (i === q.correct) cls = 'opt-correct-green font-semibold';
                     else if (i === ans && i === 4) cls = 'opt-unattempt-yellow font-semibold';
-                    else if (i === ans && i !== q.correct) cls = 'border-rose-500 bg-rose-50 text-rose-900 font-semibold';
+                    else if (i === ans && i !== q.correct) cls = 'opt-wrong-red font-semibold';
                     return `<div class="p-2.5 rounded-lg border ${cls} ${state.lang === 'hi' ? 'hindi-text' : ''}"><strong>${labels[i]}.</strong> ${escapeHtml(optText)}</div>`;
                   }).join('')}
                 </div>
@@ -2617,6 +2651,14 @@
           }
         });
       });
+      document.querySelectorAll('[data-abhyas-opt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.abhyas.revealed) return;
+          state.abhyas.selectedOpt = Number(btn.getAttribute('data-abhyas-opt'));
+          state.abhyas.revealed = true;
+          render();
+        });
+      });
       document.querySelectorAll('[data-hub-exam]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.selectedExam = btn.getAttribute('data-hub-exam');
@@ -2728,6 +2770,7 @@
         if (state.abhyas.index > 0) {
           state.abhyas.index -= 1;
           state.abhyas.revealed = false;
+        state.abhyas.selectedOpt = undefined;
           render();
         }
       });
@@ -2737,6 +2780,7 @@
         if (state.abhyas.index < state.abhyas.list.length - 1) {
           state.abhyas.index += 1;
           state.abhyas.revealed = false;
+        state.abhyas.selectedOpt = undefined;
           render();
         }
       });
