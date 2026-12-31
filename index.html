@@ -1275,9 +1275,23 @@
       return [...four, optE];
     }
 
+    function stripBookRefs(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/\s*\[\s*(?:PYQ\s*[:\-]?\s*)?[^\]]*?(?:disha|दिशा)[^\]]*?\]/gi, '')
+        .replace(/\s*\(\s*(?:PYQ\s*[:\-]?\s*)?[^)]*?(?:disha|दिशा)[^)]*?\)/gi, '')
+        .replace(/\s*(?:\[\s*)?PYQ\s*:\s*Disha[^\n\r.]*(?:\])?/gi, '')
+        .replace(/\s*Disha\s+20\s*-\s*20[^\n\r.;,]*/gi, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+    }
+
     function getQExp(q) {
-      if (state.lang === 'hi' && q.exp_hi && q.exp_hi.trim()) return q.exp_hi;
-      return q.exp_en || q.exp_hi || 'No explanation available.';
+      const raw = (state.lang === 'hi' && q.exp_hi && q.exp_hi.trim())
+        ? q.exp_hi
+        : (q.exp_en || q.exp_hi || 'No explanation available.');
+      const cleaned = stripBookRefs(raw);
+      return cleaned || 'No explanation available.';
     }
 
     function getEffectiveMockMinutes(qCount) {
@@ -3499,8 +3513,8 @@
         ).trim();
         const exam = detectExamCategory(item);
         const shiftNote = item.exam_shift ? `[${String(item.exam_shift).trim()}]\n` : '';
-        const baseExpEn = String(item.exp_en || item.explanation_en || item.explanation || item.solution || item.sol || item.exp || item.desc || item.note || item.exp_hi || '').trim();
-        const baseExpHi = String(item.exp_hi || item.explanation_hi || item.explanation || item.solution || item.sol || item.exp || item.desc || item.note || item.exp_en || '').trim();
+        const baseExpEn = stripBookRefs(item.exp_en || item.explanation_en || item.explanation || item.solution || item.sol || item.exp || item.desc || item.note || item.exp_hi || '');
+        const baseExpHi = stripBookRefs(item.exp_hi || item.explanation_hi || item.explanation || item.solution || item.sol || item.exp || item.desc || item.note || item.exp_en || '');
         const expEn = (shiftNote && !baseExpEn.includes(String(item.exam_shift || '').trim())) ? (shiftNote + baseExpEn) : baseExpEn;
         const expHi = (shiftNote && !baseExpHi.includes(String(item.exam_shift || '').trim())) ? (shiftNote + baseExpHi) : baseExpHi;
 
