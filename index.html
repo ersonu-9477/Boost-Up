@@ -828,11 +828,17 @@
       }
     }
 
+    let _hydratingCloudProgress = false;
+    let _cloudSaveTimer = null;
+
     function safeSave(key, value) {
       try {
         localStorage.setItem(key, JSON.stringify(value));
       } catch (e) {
         // Ignore storage quota or restrictions
+      }
+      if (!_hydratingCloudProgress && key !== STORAGE_KEYS.QUESTIONS && typeof scheduleCloudProgressSave === 'function') {
+        scheduleCloudProgressSave();
       }
     }
 
@@ -2812,7 +2818,7 @@
         importModal.classList.add('hidden');
       }
 
-      document.getElementById('sync-cloud-btn').addEventListener('click', () => syncFromSupabase(true));
+      document.getElementById('sync-cloud-btn').addEventListener('click', () => { syncFromSupabase(true); loadUserProgressFromCloud(); });
       document.getElementById('open-import-btn').addEventListener('click', openImportModal);
       document.getElementById('close-import-btn').addEventListener('click', closeImportModal);
       document.getElementById('cancel-form-btn').addEventListener('click', closeImportModal);
@@ -3389,6 +3395,7 @@
             });
             showToast('Account created! Welcome!', 'success');
             syncFromSupabase();
+            loadUserProgressFromCloud();
           } else {
             showAuthAlert('Account ban gaya! Apne email inbox me verification link par click karein, phir Login karein.', 'success');
             setAuthTab('login');
@@ -3411,6 +3418,7 @@
           });
           showToast('Login successful!', 'success');
           syncFromSupabase();
+          loadUserProgressFromCloud();
         }
       } catch (err) {
         showAuthAlert(err.message || 'Authentication error. Please try again.');
@@ -3657,6 +3665,100 @@
       });
     }
 
+    function scheduleCloudProgressSave() {
+      if (!currentAuthSession || !currentAuthSession.access_token || !currentAuthSession.user) return;
+      if (_cloudSaveTimer) clearTimeout(_cloudSaveTimer);
+      _cloudSaveTimer = setTimeout(() => {
+        saveUserProgressToCloud();
+      }, 800);
+    }
+
+    async function saveUserProgressToCloud() {
+      const { url, key } = getSupabaseConfig();
+      const token = currentAuthSession && currentAuthSession.access_token;
+      const userId = currentAuthSession && currentAuthSession.user && currentAuthSession.user.id;
+      if (!url || !key || !token || !userId) return;
+      const todayKey = new Date().toISOString().slice(0, 10);
+      const payload = {
+        user_id: userId,
+        bookmarks: state.bookmarks || [],
+        flagged: state.flagged || [],
+        abhyas_status: state.abhyasStatus || {},
+        history: (state.history || []).slice(0, 50),
+        daily_solved: Number(state.dailySolved || 0),
+        daily_date: todayKey,
+        updated_at: new Date().toISOString()
+      };
+      try {
+        await fetch(`${url}/rest/v1/user_progress?on_conflict=user_id`, {
+          method: 'POST',
+          headers: {
+            'apikey': key,
+            'Authorization': 'Bearer ' + token,
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=merge-duplicates,return=minimal'
+          },
+          body: JSON.stringify(payload)
+        });
+      } catch (e) {
+        // Silent offline fallback
+      }
+    }
+
+    async function loadUserProgressFromCloud() {
+      const { url, key } = getSupabaseConfig();
+      const token = currentAuthSession && currentAuthSession.access_token;
+      const userId = currentAuthSession && currentAuthSession.user && currentAuthSession.user.id;
+      if (!url || !key || !token || !userId) return;
+      try {
+        const res = await fetch(`${url}/rest/v1/user_progress?user_id=eq.${encodeURIComponent(userId)}&select=*&limit=1`, {
+          method: 'GET',
+          headers: {
+            'apikey': key,
+            'Authorization': 'Bearer ' + token,
+            'Accept': 'application/json'
+          }
+        });
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (!Array.isArray(rows) || rows.length === 0) {
+          // First time on this account: push any existing local progress to cloud
+          saveUserProgressToCloud();
+          return;
+        }
+        const row = rows[0];
+        const todayKey = new Date().toISOString().slice(0, 10);
+        _hydratingCloudProgress = true;
+        try {
+          if (Array.isArray(row.bookmarks)) {
+            state.bookmarks = row.bookmarks;
+            safeSave(STORAGE_KEYS.BOOKMARKS, state.bookmarks);
+          }
+          if (Array.isArray(row.flagged)) {
+            state.flagged = row.flagged;
+            safeSave(STORAGE_KEYS.FLAGS, state.flagged);
+          }
+          if (row.abhyas_status && typeof row.abhyas_status === 'object') {
+            state.abhyasStatus = row.abhyas_status;
+            safeSave(STORAGE_KEYS.ABHYAS, state.abhyasStatus);
+          }
+          if (Array.isArray(row.history)) {
+            state.history = row.history;
+            safeSave(STORAGE_KEYS.HISTORY, state.history);
+          }
+          if (row.daily_date === todayKey && typeof row.daily_solved === 'number') {
+            state.dailySolved = row.daily_solved;
+            safeSave(STORAGE_KEYS.DAILY, { date: todayKey, count: state.dailySolved });
+          }
+        } finally {
+          _hydratingCloudProgress = false;
+        }
+        render();
+      } catch (e) {
+        // Silent fallback if table not created yet or offline
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', async () => {
       initData();
       setupStaticListeners();
@@ -3667,6 +3769,7 @@
       const loggedIn = await refreshSessionIfNeeded();
       if (loggedIn) {
         syncFromSupabase();
+        loadUserProgressFromCloud();
       }
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
