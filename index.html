@@ -266,6 +266,39 @@
     #side-drawer-panel {
       transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
+
+    /* === User Requested Visual Polish: Bold Questions + Light Pink Options + Green/Red/Yellow Status === */
+    .exam-question-text {
+      font-weight: 800 !important;
+    }
+    .opt-pink-default {
+      background-color: #fdf2f8 !important;
+      border-color: #fbcfe8 !important;
+      color: #1e293b !important;
+    }
+    .opt-pink-default:hover {
+      background-color: #fce7f3 !important;
+      border-color: #f472b6 !important;
+    }
+    body.dark-mode .opt-pink-default {
+      background-color: rgba(236, 72, 153, 0.14) !important;
+      border-color: rgba(244, 114, 182, 0.35) !important;
+      color: #fce7f3 !important;
+    }
+    body.dark-mode .opt-pink-default:hover {
+      background-color: rgba(236, 72, 153, 0.24) !important;
+      border-color: rgba(244, 114, 182, 0.65) !important;
+    }
+    .opt-unattempt-yellow {
+      background-color: #fef9c3 !important;
+      border-color: #eab308 !important;
+      color: #713f12 !important;
+    }
+    body.dark-mode .opt-unattempt-yellow {
+      background-color: rgba(234, 179, 8, 0.22) !important;
+      border-color: #facc15 !important;
+      color: #fef08a !important;
+    }
   </style>
   <meta name="theme-color" content="#0d9488" />
   <link rel="manifest" href="manifest.json" />
@@ -1893,7 +1926,7 @@
                 ${opts.map((optText, i) => {
                   const highlight = a.revealed && i === q.correct
                     ? 'border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500 font-semibold'
-                    : 'border-slate-200 bg-slate-50/70 text-slate-700';
+                    : 'opt-pink-default';
                   return `
                     <div class="p-3 rounded-xl border text-left flex items-start gap-2.5 ${highlight}">
                       <span class="w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 ${a.revealed && i === q.correct ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-700'}">${labels[i]}</span>
@@ -1968,7 +2001,7 @@
       const acc = solvedCount > 0 ? Math.round((correctCount / solvedCount) * 100) : 0;
 
       const optionsHtml = opts.map((optText, i) => {
-        let cls = 'border-slate-200 bg-white hover:border-teal-400 hover:bg-teal-50/40 text-slate-800';
+        let cls = 'opt-pink-default';
         let badgeCls = 'bg-slate-100 text-slate-700';
         let statusIcon = '';
 
@@ -1978,9 +2011,9 @@
             badgeCls = 'bg-emerald-600 text-white';
             statusIcon = '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>';
           } else if (i === selected && i === 4) {
-            cls = 'border-indigo-400 bg-indigo-50 text-indigo-950 ring-1 ring-indigo-400';
-            badgeCls = 'bg-indigo-600 text-white';
-            statusIcon = '<i data-lucide="minus-circle" class="w-4 h-4 text-indigo-600 shrink-0"></i>';
+            cls = 'opt-unattempt-yellow ring-1 ring-yellow-500';
+            badgeCls = 'bg-yellow-500 text-slate-900';
+            statusIcon = '<i data-lucide="minus-circle" class="w-4 h-4 text-yellow-600 shrink-0"></i>';
           } else if (i === selected && i !== q.correct) {
             cls = 'border-rose-500 bg-rose-50 text-rose-950 ring-1 ring-rose-500';
             badgeCls = 'bg-rose-600 text-white';
@@ -2007,10 +2040,10 @@
           <div class="flex flex-wrap gap-2">
             ${list.map((item, idx) => {
               const a = answers[item.id];
-              let btnCls = 'bg-slate-100 text-slate-700 border-slate-200';
+              let btnCls = 'bg-yellow-200 text-yellow-950 border-yellow-400';
               if (a !== undefined) {
                 btnCls = a === 4
-                  ? 'bg-indigo-100 text-indigo-800 border-indigo-300'
+                  ? 'bg-yellow-400 text-slate-900 border-yellow-500'
                   : (a === item.correct ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-600 text-white border-rose-600');
               }
               if (idx === index) btnCls += ' ring-2 ring-offset-1 ring-slate-900';
@@ -2246,8 +2279,8 @@
                   ${opts.map((optText, i) => {
                     const isSelected = selected === i;
                     return `
-                      <button type="button" data-mock-opt="${i}" class="w-full text-left p-3.5 rounded-xl border transition flex items-start gap-3 ${isSelected ? 'border-teal-600 bg-teal-50/70 ring-1 ring-teal-600 text-slate-900' : 'border-slate-200 bg-white hover:border-teal-300 hover:bg-slate-50 text-slate-800'}">
-                        <span class="w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${isSelected ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-700'}">${labels[i]}</span>
+                      <button type="button" data-mock-opt="${i}" class="w-full text-left p-3.5 rounded-xl border transition flex items-start gap-3 ${isSelected ? (i === 4 ? 'opt-unattempt-yellow ring-1 ring-yellow-500' : 'border-pink-600 bg-pink-100 ring-1 ring-pink-600 text-slate-900') : 'opt-pink-default'}">
+                        <span class="w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${isSelected ? (i === 4 ? 'bg-yellow-500 text-slate-900' : 'bg-pink-600 text-white') : 'bg-pink-200/70 text-pink-950'}">${labels[i]}</span>
                         <span class="${getOptionFontClass()} font-medium ${state.lang === 'hi' ? 'hindi-text' : ''}">${escapeHtml(optText)}</span>
                       </button>
                     `;
@@ -2341,8 +2374,8 @@
               : status === 'wrong'
                 ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-bold">Wrong</span>'
                 : (ans === 4
-                  ? '<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-bold">Not Attempted (E)</span>'
-                  : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">Skipped</span>');
+                  ? '<span class="px-2 py-0.5 rounded-full bg-yellow-300 text-yellow-950 text-[11px] font-bold">Unattempted (E)</span>'
+                  : '<span class="px-2 py-0.5 rounded-full bg-yellow-200 text-yellow-950 text-[11px] font-bold">Unattempted</span>');
             const opts = getQOptions(q);
 
             return `
@@ -2359,12 +2392,12 @@
                     <span class="font-mono text-indigo-700">Time: ${formatTime(spent)}</span>
                   </div>
                 </div>
-                <div class="text-sm sm:text-base font-semibold text-slate-900 ${state.lang === 'hi' ? 'hindi-text' : ''}">${escapeHtml(getQText(q))}</div>
+                <div class="exam-question-text text-sm sm:text-base font-extrabold text-slate-900 ${state.lang === 'hi' ? 'hindi-text' : ''}">${escapeHtml(getQText(q))}</div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   ${opts.map((optText, i) => {
-                    let cls = 'border-slate-200 bg-slate-50 text-slate-600';
+                    let cls = 'opt-pink-default';
                     if (i === q.correct) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
-                    else if (i === ans && i === 4) cls = 'border-indigo-400 bg-indigo-50 text-indigo-900 font-semibold';
+                    else if (i === ans && i === 4) cls = 'opt-unattempt-yellow font-semibold';
                     else if (i === ans && i !== q.correct) cls = 'border-rose-500 bg-rose-50 text-rose-900 font-semibold';
                     return `<div class="p-2.5 rounded-lg border ${cls} ${state.lang === 'hi' ? 'hindi-text' : ''}"><strong>${labels[i]}.</strong> ${escapeHtml(optText)}</div>`;
                   }).join('')}
@@ -2420,9 +2453,9 @@
                 <div class="text-xl font-extrabold text-rose-700">${s.wrong}</div>
                 <div class="text-[11px] font-semibold text-rose-700">Wrong</div>
               </div>
-              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
-                <div class="text-xl font-extrabold text-slate-700">${s.skipped}</div>
-                <div class="text-[11px] font-semibold text-slate-500">Skipped</div>
+              <div class="p-3.5 rounded-xl bg-yellow-50 border border-yellow-300 text-center">
+                <div class="text-xl font-extrabold text-yellow-700">${s.skipped}</div>
+                <div class="text-[11px] font-semibold text-yellow-800">Unattempted</div>
               </div>
               <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-center">
                 <div class="text-xl font-extrabold text-indigo-700">${s.avgTimeSec}s</div>
