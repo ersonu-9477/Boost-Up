@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PYQ Master — RPSC, Railway, SSC &amp; Other Exams</title>
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -38,8 +37,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <script src="config.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="config.js?v=2"></script>
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- Toast Notification -->
@@ -76,6 +74,12 @@
           <i data-lucide="bookmark" class="w-3.5 h-3.5 text-amber-500"></i>
           <span class="hidden sm:inline">Saved</span>
           <span id="bookmark-count-badge" class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">0</span>
+        </button>
+
+        <!-- Sync Cloud Button -->
+        <button id="sync-cloud-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-teal-200 bg-teal-50 hover:bg-teal-100 text-xs font-semibold text-teal-700 flex items-center gap-1.5 transition" title="Sync PYQs from Supabase">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Sync</span>
         </button>
 
         <!-- Add / Import PYQ Button -->
@@ -2318,6 +2322,7 @@
         importModal.classList.add('hidden');
       }
 
+      document.getElementById('sync-cloud-btn').addEventListener('click', () => syncFromSupabase(true));
       document.getElementById('open-import-btn').addEventListener('click', openImportModal);
       document.getElementById('close-import-btn').addEventListener('click', closeImportModal);
       document.getElementById('cancel-form-btn').addEventListener('click', closeImportModal);
@@ -2440,43 +2445,84 @@
       document.getElementById('confirm-submit-btn').addEventListener('click', finalizeMockTest);
     }
 
-    async function syncFromSupabase() {
+    function parseOptsField(val) {
+      if (Array.isArray(val)) return val.map(String);
+      if (typeof val === 'string') {
+        try {
+          const parsed = JSON.parse(val);
+          if (Array.isArray(parsed)) return parsed.map(String);
+        } catch (e) {}
+      }
+      return [];
+    }
+
+    async function syncFromSupabase(manual = false) {
       const cfg = window.PYQ_CONFIG || {};
-      const url = (cfg.SUPABASE_URL || '').trim();
+      let url = (cfg.SUPABASE_URL || '').trim();
       const key = (cfg.SUPABASE_ANON_KEY || '').trim();
-      if (!url || !key || url.includes('PASTE_YOUR') || key.includes('PASTE_YOUR') || !window.supabase) {
+      if (!url || !key || url.includes('PASTE_YOUR') || key.includes('PASTE_YOUR')) {
+        if (manual) showToast('Configure SUPABASE_URL & KEY in config.js first', 'error');
         return;
       }
+      if (!url.startsWith('http://') && !url.startsWith('https://')) {
+        url = 'https://' + url + (url.includes('.') ? '' : '.supabase.co');
+      }
+      url = url.replace(/\/+$/, '');
+
       try {
-        const client = window.supabase.createClient(url, key);
-        const { data, error } = await client
-          .from('questions')
-          .select('*')
-          .order('created_at', { ascending: false });
-        if (error) throw error;
+        if (manual) showToast('Syncing from Supabase...', 'info');
+        const endpoint = `${url}/rest/v1/questions?select=*&order=created_at.desc&limit=1000`;
+        const reqHeaders = {
+          'apikey': key,
+          'Accept': 'application/json'
+        };
+        if (key.startsWith('eyJ')) {
+          reqHeaders['Authorization'] = 'Bearer ' + key;
+        }
+        const res = await fetch(endpoint, {
+          method: 'GET',
+          headers: reqHeaders
+        });
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`HTTP ${res.status}: ${errText.slice(0, 80)}`);
+        }
+        const data = await res.json();
         if (Array.isArray(data) && data.length > 0) {
-          const mapped = data.map((row) => ({
-            id: String(row.id),
-            exam: row.exam || 'Other',
-            subject: row.subject || 'General',
-            tag: row.tag || 'PYQ',
-            q_en: row.q_en || row.q_hi || '',
-            q_hi: row.q_hi || row.q_en || '',
-            options_en: Array.isArray(row.options_en) ? row.options_en : (typeof row.options_en === 'string' ? JSON.parse(row.options_en) : []),
-            options_hi: Array.isArray(row.options_hi) ? row.options_hi : (typeof row.options_hi === 'string' ? JSON.parse(row.options_hi) : []),
-            correct: Number(row.correct || 0),
-            exp_en: row.exp_en || row.exp_hi || '',
-            exp_hi: row.exp_hi || row.exp_en || ''
-          })).filter((q) => q.options_en.length === 4);
+          const mapped = data.map((row) => {
+            const optsEn = parseOptsField(row.options_en);
+            const optsHi = parseOptsField(row.options_hi);
+            const finalEn = optsEn.length === 4 ? optsEn : optsHi;
+            const finalHi = optsHi.length === 4 ? optsHi : optsEn;
+            return {
+              id: String(row.id),
+              exam: row.exam || 'Other',
+              subject: row.subject || 'General',
+              tag: row.tag || 'PYQ',
+              q_en: row.q_en || row.q_hi || '',
+              q_hi: row.q_hi || row.q_en || '',
+              options_en: finalEn,
+              options_hi: finalHi,
+              correct: Number(row.correct || 0),
+              exp_en: row.exp_en || row.exp_hi || '',
+              exp_hi: row.exp_hi || row.exp_en || ''
+            };
+          }).filter((q) => q.options_en.length === 4);
+
           if (mapped.length > 0) {
             state.questions = mapped;
             safeSave(STORAGE_KEYS.QUESTIONS, state.questions);
-            showToast(`Cloud Synced: ${mapped.length} PYQs loaded`, 'success');
+            showToast(`Cloud Synced: ${mapped.length} PYQs loaded!`, 'success');
             render();
+          } else if (manual) {
+            showToast('Rows found but options format invalid', 'error');
           }
+        } else if (manual) {
+          showToast('Supabase returned 0 rows (check RLS policy)', 'error');
         }
       } catch (err) {
-        console.warn('Cloud sync fallback to local bank:', err.message || err);
+        console.warn('Cloud sync error:', err);
+        showToast('Sync Error: ' + (err.message || 'Check config.js'), 'error');
       }
     }
 
