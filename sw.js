@@ -1,4 +1,4 @@
-const CACHE_NAME = 'boost-up-v10';
+const CACHE_NAME = 'boost-up-v14';
 const ASSETS = ['./', './index.html', './config.js', './manifest.json', './icon-192.png', './icon-512.png', './upi-qr.png'];
 
 self.addEventListener('install', (event) => {
@@ -15,6 +15,8 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const reqUrl = event.request.url || '';
+  if (reqUrl.includes('supabase.co')) return;
   event.respondWith(
     fetch(event.request, { cache: 'no-store' }).catch(() => caches.match(event.request))
   );

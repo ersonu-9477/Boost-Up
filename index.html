@@ -1374,30 +1374,43 @@
       return 'RSSB';
     }
 
+    function stripSubfolderBadge(tag) {
+      return String(tag || '').replace(/^\[[^\]]+\]\s*/, '').trim() || String(tag || '').trim();
+    }
+
     function matchesSubExam(q, subEx) {
       if (!subEx || subEx === 'All') return true;
-      const hay = q._hay || `${q.tag || ''} ${q.subject || ''} ${q.exp_hi || ''} ${q.exp_en || ''}`.toLowerCase();
+      const rawTag = String(q.tag || '').trim();
       const s = subEx.toLowerCase();
-      if (s === 'rbse mcq') return /rbse|rajasthan\s*adhyayan|राजस्थान\s*अध्ययन|कक्षा\s*[6-9]|कक्षा\s*1[0-2]|\[rbse\s*mcq\]/i.test(hay);
-      if (s === 'rrb ntpc') return /ntpc|एनटीपीसी/.test(hay) && !/10\+2|undergraduate|अंडरग्रेजुएट/.test(hay);
-      if (s === 'ntpc 10+2') return /10\+2|undergraduate|अंडरग्रेजुएट/.test(hay);
-      if (s === 'rrb alp') return /alp|एएलपी/.test(hay);
-      if (s === 'group d') return /group\s*d|ग्रुप\s*डी/.test(hay);
-      if (s === 'cet 10+2') return /10\+2|senior\s*secondary|सीनियर\s*सेकेंडरी/.test(hay);
-      if (s === 'cet') return /\bcet\b|सीईटी/.test(hay);
-      if (s === '1st grade') return /1st\s*grade|first\s*grade|स्कूल\s*व्याख्याता/.test(hay);
-      if (s === '2nd grade') return /2nd\s*grade|second\s*grade|वरिष्ठ\s*अध्यापक/.test(hay);
-      if (s === 'eo/ro') return /eo\/ro|\beo\b|\bro\b|अधिशासी/.test(hay);
-      if (s === 'psi') return /\bpsi\b|sub\s*inspector|एसआई/.test(hay);
-      if (s === 'patwar') return /patwar|पटवार/.test(hay);
-      if (s === 'vdo') return /\bvdo\b|ग्राम\s*विकास/.test(hay);
-      if (s === 'reet') return /\breet\b|रीट/.test(hay);
-      if (s === 'ldc') return /\bldc\b|एलडीसी/.test(hay);
-      if (s === 'lab assistant') return /lab\s*assistant|प्रयोगशाला/.test(hay);
-      if (s === 'forester') return /forester|वनपाल/.test(hay);
-      if (s === 'forest guard') return /forest\s*guard|वनरक्षक/.test(hay);
-      if (s === 'constable') return /constable|कांस्टेबल|पुलिस/.test(hay);
-      return hay.includes(s);
+
+      // 1) STRICT EXPLICIT SUBFOLDER LOCK: if uploaded with [Subfolder] prefix, show ONLY in that exact subfolder!
+      const explicitMatch = rawTag.match(/^\[([^\]]+)\]/);
+      if (explicitMatch) {
+        return explicitMatch[1].trim().toLowerCase() === s;
+      }
+
+      // 2) Legacy papers without [Subfolder] prefix: match ONLY against tag (never explanation text, preventing cross-folder leaks!)
+      const tagLow = rawTag.toLowerCase();
+      if (s === 'rbse mcq') return /rbse|rajasthan\s*adhyayan|राजस्थान\s*अध्ययन|अध्याय\s*\d+|भाग\s*\d+\s*[•\-:]|कक्षा\s*[6-9]|कक्षा\s*1[0-2]/i.test(tagLow);
+      if (s === 'rrb ntpc') return /ntpc|एनटीपीसी/.test(tagLow) && !/10\+2|undergraduate|अंडरग्रेजुएट/.test(tagLow);
+      if (s === 'ntpc 10+2') return /ntpc|एनटीपीसी/.test(tagLow) && /10\+2|undergraduate|अंडरग्रेजुएट/.test(tagLow);
+      if (s === 'rrb alp') return /\balp\b|एएलपी/.test(tagLow);
+      if (s === 'group d') return /group\s*d|ग्रुप\s*डी/.test(tagLow);
+      if (s === 'cet 10+2') return /\bcet\b|सीईटी/.test(tagLow) && /10\+2|senior\s*secondary|सीनियर\s*सेकेंडरी/.test(tagLow);
+      if (s === 'cet') return (/\bcet\b|सीईटी/.test(tagLow)) && !/10\+2|senior\s*secondary|सीनियर\s*सेकेंडरी/.test(tagLow);
+      if (s === '1st grade') return /1st\s*grade|first\s*grade|स्कूल\s*व्याख्याता/.test(tagLow);
+      if (s === '2nd grade') return /2nd\s*grade|second\s*grade|वरिष्ठ\s*अध्यापक/.test(tagLow);
+      if (s === 'eo/ro') return /eo\/ro|\beo\b|\bro\b|अधिशासी/.test(tagLow);
+      if (s === 'psi') return /\bpsi\b|sub\s*inspector|एसआई/.test(tagLow);
+      if (s === 'patwar') return /patwar|पटवार/.test(tagLow);
+      if (s === 'vdo') return /\bvdo\b|ग्राम\s*विकास/.test(tagLow);
+      if (s === 'reet') return /\breet\b|रीट/.test(tagLow);
+      if (s === 'ldc') return /\bldc\b|एलडीसी/.test(tagLow);
+      if (s === 'lab assistant') return /lab\s*assistant|प्रयोगशाला/.test(tagLow);
+      if (s === 'forester') return /forester|वनपाल/.test(tagLow);
+      if (s === 'forest guard') return /forest\s*guard|वनरक्षक/.test(tagLow);
+      if (s === 'constable') return /constable|कांस्टेबल|पुलिस/.test(tagLow);
+      return tagLow.includes(s);
     }
 
     function getFilteredQuestions() {
@@ -1534,6 +1547,7 @@
       };
       state.view = 'abhyas';
       render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function markAbhyasStatus(qId, status) {
@@ -1569,6 +1583,7 @@
       };
       state.view = 'practice';
       render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function openMockInstructions(customList = null, customTitle = null) {
@@ -1590,6 +1605,7 @@
       state.pendingMockTitle = customTitle || `${titleParts.join(' • ')} CBT Mock`;
       state.view = 'instructions';
       render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function launchMockFromInstructions() {
@@ -2826,36 +2842,40 @@
       const paperGroups = {};
       list.forEach(q => {
         const key = (q.tag || 'General PYQ').trim();
-        if (!paperGroups[key]) paperGroups[key] = { tag: key, exam: q.exam, count: 0 };
-        paperGroups[key].count += 1;
+        if (!paperGroups[key]) paperGroups[key] = { tag: key, displayTitle: stripSubfolderBadge(key), exam: q.exam, qs: [] };
+        paperGroups[key].qs.push(q);
       });
-      const papers = Object.values(paperGroups).sort((a, b) => b.count - a.count);
+      const papers = Object.values(paperGroups).sort((a, b) => a.displayTitle.localeCompare(b.displayTitle, undefined, { numeric: true }));
+      window.__folderPaperSets = papers;
+      window.__folderAllQs = list;
 
-      const cardsHtml = papers.length > 0 ? papers.map(p => {
-        const autoMins = Math.max(5, Math.round(p.count * 1.2));
+      const cardsHtml = papers.length > 0 ? papers.map((p, idx) => {
+        const count = p.qs.length;
+        const autoMins = Math.max(5, Math.round(count * 1.2));
         return `
-          <div data-paper-search-title="${escapeHtml(p.tag.toLowerCase())}" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between gap-3">
+          <div data-paper-search-title="${escapeHtml(p.displayTitle.toLowerCase())}" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between gap-3">
             <div>
               <div class="flex items-center justify-between gap-2 mb-1">
                 <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">${escapeHtml(se === 'All' ? p.exam : se)}</span>
                 <div class="flex items-center gap-1.5">
-                  <span class="text-[11px] font-semibold text-slate-500">${p.count} Qs • ${autoMins} Min</span>
-                  ${isCurrentUserAdmin() ? `<button type="button" title="Delete this test (Admin only)" data-admin-delete-scope="subexam" data-admin-delete-exam="${escapeHtml(ex)}" data-admin-delete-sub="${escapeHtml(se)}" data-admin-delete-tag="${escapeHtml(p.tag)}" class="p-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                  <span class="text-[11px] font-semibold text-slate-500">${count} Qs • ${autoMins} Min</span>
+                  ${isCurrentUserAdmin() ? `<button type="button" title="Delete this test (Admin only)" data-admin-delete-scope="subexam" data-admin-delete-idx="${idx}" data-admin-delete-tag="${escapeHtml(p.displayTitle)}" class="p-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
                 </div>
               </div>
-              <div class="text-sm font-bold text-slate-900 leading-snug">${escapeHtml(p.tag)}</div>
+              <button type="button" data-folder-paper-action="mock" data-folder-paper-idx="${idx}" class="text-left w-full text-sm font-bold text-slate-900 hover:text-teal-700 leading-snug transition">${escapeHtml(p.displayTitle)}</button>
             </div>
             <div class="grid grid-cols-3 gap-1.5">
-              <button type="button" data-folder-paper-action="practice" data-folder-paper-tag="${escapeHtml(p.tag)}" class="py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition">Practice</button>
-              <button type="button" data-folder-paper-action="abhyas" data-folder-paper-tag="${escapeHtml(p.tag)}" class="py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition">Abhyas</button>
-              <button type="button" data-folder-paper-action="mock" data-folder-paper-tag="${escapeHtml(p.tag)}" class="py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-bold transition">CBT Mock</button>
+              <button type="button" data-folder-paper-action="practice" data-folder-paper-idx="${idx}" class="py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition">Practice</button>
+              <button type="button" data-folder-paper-action="abhyas" data-folder-paper-idx="${idx}" class="py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition">Abhyas</button>
+              <button type="button" data-folder-paper-action="mock" data-folder-paper-idx="${idx}" class="py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-bold transition">CBT Mock</button>
             </div>
           </div>
         `;
       }).join('') : `
-        <div class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center space-y-2">
-          <div class="text-sm font-bold text-slate-700">${escapeHtml(title)} me abhi questions nahi hain</div>
-          <p class="text-xs text-slate-500">Admin Panel se is exam ke CSV/HTML questions upload karte hi woh yahan dikhne lagenge.</p>
+        <div class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center space-y-3">
+          <div class="text-sm font-bold text-slate-700">${escapeHtml(title)} me abhi koi test uploaded nahi hai</div>
+          <p class="text-xs text-slate-500">Admin Panel se <strong>${escapeHtml(ex)} → ${escapeHtml(se)}</strong> choose karke file upload karein — woh sirf isi subfolder me dikhegi.</p>
+          ${isCurrentUserAdmin() ? `<button type="button" data-quick-upload-exam="${escapeHtml(ex)}" data-quick-upload-sub="${escapeHtml(se === 'All' ? 'AUTO' : se)}" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-xs">+ Upload to ${escapeHtml(se)}</button>` : ''}
         </div>
       `;
 
@@ -2867,12 +2887,14 @@
               <h1 class="text-lg font-extrabold text-slate-900">${escapeHtml(title)}</h1>
               <p class="text-xs text-slate-500">${papers.length} test(s) • ${list.length} total questions</p>
             </div>
-            ${list.length > 0 ? `
-              <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
+              ${isCurrentUserAdmin() ? `<button type="button" data-quick-upload-exam="${escapeHtml(ex)}" data-quick-upload-sub="${escapeHtml(se === 'All' ? 'AUTO' : se)}" class="px-3 py-2 rounded-xl border border-teal-600 text-teal-700 hover:bg-teal-50 text-xs font-bold">+ Upload Here</button>` : ''}
+              ${list.length > 0 ? `
                 <button type="button" data-subexam-all-action="practice" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Practice All</button>
+                <button type="button" data-subexam-all-action="abhyas" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Abhyas All</button>
                 <button type="button" data-subexam-all-action="mock" class="px-3 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold">Full CBT</button>
-              </div>
-            ` : ''}
+              ` : ''}
+            </div>
           </div>
 
           ${papers.length > 5 ? `
@@ -3252,16 +3274,14 @@
       document.querySelectorAll('[data-folder-paper-action]').forEach(btn => {
         btn.addEventListener('click', () => {
           const action = btn.getAttribute('data-folder-paper-action');
-          const tag = btn.getAttribute('data-folder-paper-tag');
-          const ex = state.selectedExam || 'RSSB';
-          const se = state.selectedSubExam || 'All';
-          let qs = state.questions.filter(q => normalizeExamName(q.exam) === ex && matchesSubExam(q, se) && (q.tag || 'General PYQ').trim() === tag);
-          qs = prepareQuestionOrder(qs);
-          if (!qs.length) return;
+          const idx = Number(btn.getAttribute('data-folder-paper-idx'));
+          const paperObj = Array.isArray(window.__folderPaperSets) ? window.__folderPaperSets[idx] : null;
+          if (!paperObj || !paperObj.qs || !paperObj.qs.length) return;
+          const qs = prepareQuestionOrder([...paperObj.qs]);
           state.lastFolderView = 'subexam_papers';
           if (action === 'practice') startPracticeMode(qs);
           else if (action === 'abhyas') startAbhyasMode(false, qs);
-          else if (action === 'mock') openMockInstructions(qs, tag);
+          else if (action === 'mock') openMockInstructions(qs, paperObj.displayTitle || paperObj.tag);
         });
       });
 
@@ -3270,11 +3290,12 @@
           const action = btn.getAttribute('data-subexam-all-action');
           const ex = state.selectedExam || 'RSSB';
           const se = state.selectedSubExam || 'All';
-          let qs = state.questions.filter(q => normalizeExamName(q.exam) === ex && matchesSubExam(q, se));
+          let qs = Array.isArray(window.__folderAllQs) ? [...window.__folderAllQs] : state.questions.filter(q => normalizeExamName(q.exam) === ex && matchesSubExam(q, se));
           qs = prepareQuestionOrder(qs);
           if (!qs.length) return;
           state.lastFolderView = 'subexam_papers';
           if (action === 'practice') startPracticeMode(qs);
+          else if (action === 'abhyas') startAbhyasMode(false, qs);
           else if (action === 'mock') openMockInstructions(qs, se === 'All' ? `All ${ex} CBT` : `${ex} ${se} CBT`);
         });
       });
@@ -3318,7 +3339,9 @@
           if (scope === 'subject') {
             matched = state.questions.filter(q => normalizeExamName(q.exam) === 'Subject-Wise' && (String(q.subject || 'General').trim() || 'General') === subName && (q.tag || 'General Topic').trim() === tag);
           } else if (scope === 'subexam') {
-            matched = state.questions.filter(q => normalizeExamName(q.exam) === ex && matchesSubExam(q, se) && (q.tag || 'General PYQ').trim() === tag);
+            const idx = Number(btn.getAttribute('data-admin-delete-idx'));
+            const paperObj = Array.isArray(window.__folderPaperSets) ? window.__folderPaperSets[idx] : null;
+            matched = (paperObj && Array.isArray(paperObj.qs)) ? paperObj.qs : [];
           } else {
             matched = state.questions.filter(q => (q.tag || 'General PYQ').trim() === tag);
           }
@@ -3422,6 +3445,7 @@
       if (timerSelect) {
         timerSelect.addEventListener('change', e => {
           state.mockDurationMin = Number(e.target.value);
+          if (state.view === 'instructions') render();
         });
       }
 
@@ -3429,6 +3453,7 @@
       if (negSelect) {
         negSelect.addEventListener('change', e => {
           state.mockNegative = Number(e.target.value);
+          if (state.view === 'instructions') render();
         });
       }
 
@@ -4026,10 +4051,8 @@
             subject = selectedSub;
           }
         } else if (selectedSub && selectedSub !== 'AUTO') {
-          const alreadyHasSub = matchesSubExam({ tag, subject, exp_hi: '', exp_en: '' }, selectedSub);
-          if (!alreadyHasSub) {
-            tag = `[${selectedSub}] ${tag}`;
-          }
+          const cleanTag = stripSubfolderBadge(tag);
+          tag = `[${selectedSub}] ${cleanTag}`;
         }
         const shiftNote = item.exam_shift ? `[${String(item.exam_shift).trim()}]\n` : '';
         const srcNote = item.src ? `\n[स्त्रोत: ${String(item.src).trim()}]` : '';
@@ -4741,8 +4764,8 @@
         let tag = document.getElementById('q-tag').value.trim();
         if (exam === 'Subject-Wise' && qSubVal !== 'AUTO') {
           subject = qSubVal;
-        } else if (exam !== 'Subject-Wise' && qSubVal !== 'AUTO' && !matchesSubExam({ tag, subject, exp_hi: '', exp_en: '' }, qSubVal)) {
-          tag = `[${qSubVal}] ${tag}`;
+        } else if (exam !== 'Subject-Wise' && qSubVal !== 'AUTO') {
+          tag = `[${qSubVal}] ${stripSubfolderBadge(tag)}`;
         }
         const q_en = document.getElementById('q-text-en').value.trim();
         const q_hi = document.getElementById('q-text-hi').value.trim() || q_en;
